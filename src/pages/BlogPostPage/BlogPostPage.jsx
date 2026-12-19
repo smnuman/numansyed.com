@@ -11,7 +11,7 @@ const blogPosts = {
     date: 'December 19, 2026',
     author: 'Numan Syed',
     content: `
-      <p>Over 18 and 19 December 2026 I went through my Git history closely, and TIL how much can slip into public commits and pull requests without changing a single line of code.</p>
+      <p>Over 18 and 19 December 2026 I went through my Git history closely. Today I learned how much can slip into public commits and pull requests without changing a single line of code.</p>
 
       <p>I now keep strict Git and publishing checks, based on the rules in <code>developerinlondon/agentkit</code> with a local check script that runs before anything goes out. The goal is simple: public commits, pull requests, issues, and written notes should stay clean, readable, and clearly authored by me.</p>
 

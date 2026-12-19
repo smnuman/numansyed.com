@@ -8,6 +8,7 @@ A personal blog and portfolio website inspired by Medium.com's clean, minimalist
 - Dark/Light theme support
 - Blog posts with reading time estimates
 - **Digital Garden** — evolving notes with maturity stages (seedling/budding/evergreen), connected notes, and topic filtering
+- **Stories** — Git-backed newsletter digests published from Markdown in `content/stories/`
 - **Today I Learned (TIL)** — bite-sized daily learning entries with inline code rendering and topic filtering
 - Fuzzy search across titles, excerpts, content, and tags
 - Clickable topic tags with filtering across all sections
@@ -27,35 +28,39 @@ A personal blog and portfolio website inspired by Medium.com's clean, minimalist
 ### Prerequisites
 
 - Node.js 18+
-- npm
+- pnpm
 
 ### Installation
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### Development
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 ### Build
 
 ```bash
-npm run build
+pnpm build
 ```
 
 ### Preview Production Build
 
 ```bash
-npm run preview
+pnpm preview
 ```
 
 ## Project Structure
 
 ```
+content/
+└── stories/                 # Markdown newsletter digests (YYYY/YYYY-MM-DD-slug.md)
+scripts/
+└── build-stories.mjs        # Parses stories into src/generated/stories.json
 src/
 ├── components/
 │   └── Layout/
@@ -64,13 +69,17 @@ src/
 ├── data/
 │   ├── blogPosts.js
 │   ├── gardenNotes.js
+│   ├── stories.js
 │   └── tilEntries.js
+├── generated/               # Build output (gitignored)
 ├── pages/
 │   ├── HomePage/
 │   ├── BlogPage/
 │   ├── BlogPostPage/
 │   ├── GardenPage/
 │   ├── GardenNotePage/
+│   ├── StoriesPage/
+│   ├── StoryPage/
 │   ├── TILPage/
 │   ├── ReviewsPage/
 │   ├── AboutPage/
@@ -79,6 +88,30 @@ src/
 ├── main.jsx
 └── index.css
 ```
+
+## Publishing a Story
+
+Add a Markdown file at `content/stories/YYYY/YYYY-MM-DD-slug.md` with YAML front matter:
+
+```yaml
+---
+title: Example digest
+date: 2026-12-19
+slug: example-digest
+niche: AI & Tech
+tags:
+  - models
+excerpt: Optional short summary.
+sources:
+  - newsletter: Example Weekly
+    subject: Issue 12
+    gmail_message_id: optional-id
+    gmail_thread_id: optional-thread
+    url: https://example.com
+---
+```
+
+Required fields are `title`, `date`, and `niche`. `slug` falls back to the filename slug when omitted. `pnpm dev` and `pnpm build` regenerate `src/generated/stories.json` automatically.
 
 ## Screenshots
 
@@ -107,6 +140,11 @@ npm run build
 A revert branch `pre-medium-style-redesign` exists for rolling back the Medium-style redesign if needed.
 
 ## Changelog
+
+### 2026-12-19 — Stories
+- Added Git-backed Stories section (`/stories`) for newsletter digests
+- Markdown files in `content/stories/` compile to `/stories` and `/stories/:slug`
+- Niche filters, source lists, and a starter welcome story
 
 ### 2026-03-12 — Digital Garden & TIL
 - Added Digital Garden section (`/garden`) with card grid, maturity status badges, and dual filtering (status + topic)

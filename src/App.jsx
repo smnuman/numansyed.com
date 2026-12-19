@@ -7,6 +7,8 @@ import BlogPage from './pages/BlogPage/BlogPage';
 import BlogPostPage from './pages/BlogPostPage/BlogPostPage';
 import GardenPage from './pages/GardenPage/GardenPage';
 import GardenNotePage from './pages/GardenNotePage/GardenNotePage';
+import StoriesPage from './pages/StoriesPage/StoriesPage';
+import StoryPage from './pages/StoryPage/StoryPage';
 import TILPage from './pages/TILPage/TILPage';
 import ReviewsPage from './pages/ReviewsPage/ReviewsPage';
 import AboutPage from './pages/AboutPage/AboutPage';
@@ -39,6 +41,8 @@ function App() {
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/garden" element={<GardenPage />} />
             <Route path="/garden/:slug" element={<GardenNotePage />} />
+            <Route path="/stories" element={<StoriesPage />} />
+            <Route path="/stories/:slug" element={<StoryPage />} />
             <Route path="/til" element={<TILPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/about" element={<AboutPage />} />

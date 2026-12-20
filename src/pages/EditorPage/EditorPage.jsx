@@ -9,6 +9,8 @@ import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
 import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
 import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
+import { findingNiches } from '../../data/findings';
+import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
 
 export { SECTIONS, sectionLabel, authMessage };
 
@@ -127,6 +129,45 @@ function formFromData(data, routeSlug, sourceSection) {
   };
 }
 
+const NicheField = ({ niche, creating, newNiche, onSelect, onNewNiche }) => {
+  const newNicheRef = useRef(null);
+  const options = useMemo(() => nicheOptions(findingNiches, niche), [niche]);
+  const selected = creating ? NEW_NICHE : matchNiche(options, niche);
+
+  useEffect(() => {
+    if (creating) newNicheRef.current?.focus();
+  }, [creating]);
+
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor="finding-niche">Niche</label>
+      <select
+        id="finding-niche"
+        className={styles.input}
+        value={selected}
+        onChange={(event) => onSelect(event.target.value)}
+      >
+        <option value="" disabled>Select a niche</option>
+        {options.map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+        <option value={NEW_NICHE}>+ Create new niche...</option>
+      </select>
+      {creating && (
+        <input
+          ref={newNicheRef}
+          className={styles.input + ' ' + styles.newNicheInput}
+          type="text"
+          value={newNiche}
+          onChange={(event) => onNewNiche(event.target.value)}
+          placeholder="Enter new niche name"
+          aria-label="New niche name"
+        />
+      )}
+    </div>
+  );
+};
+
 const MarkdownToolbar = ({ onAction, disabled }) => (
   <div className={styles.toolbar} role="toolbar" aria-label="Markdown formatting">
     {TOOLBAR_BUTTONS.map((button) => (
@@ -196,6 +237,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
   const [saving, setSaving] = useState('');
   const [status, setStatus] = useState(null);
   const [mode, setMode] = useState('rich');
+  const [creatingNiche, setCreatingNiche] = useState(false);
+  const [newNiche, setNewNiche] = useState('');
   const modeChosen = useRef(false);
   const bodyRef = useRef(null);
   const pendingSelection = useRef(null);
@@ -207,6 +250,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
   useEffect(() => {
     if (!editing) {
       setForm(emptyForm(initialSection));
+      setCreatingNiche(false);
+      setNewNiche('');
       setMode('rich');
       setLoading(false);
       return undefined;
@@ -229,6 +274,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
         }
         const loaded = formFromData(data, routeSlug, sourceSection);
         setForm(loaded);
+        setCreatingNiche(false);
+        setNewNiche('');
         if (!modeChosen.current) setMode(defaultEditorMode(loaded.format, loaded.body));
         setVersions(versionsFrom(data));
         setSaved({
@@ -270,6 +317,16 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
     if (!action || form.format === 'html') return;
     event.preventDefault();
     applyFormat(action);
+  };
+
+  const selectNiche = (value) => {
+    if (value === NEW_NICHE) {
+      setCreatingNiche(true);
+      return;
+    }
+    setCreatingNiche(false);
+    setNewNiche('');
+    setForm((prev) => ({ ...prev, niche: value }));
   };
 
   const update = (key) => (event) => {
@@ -328,7 +385,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
           tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
           readTime: form.readTime.trim(),
           stage: form.stage,
-          niche: form.niche.trim(),
+          niche: resolveNiche(form.section === 'findings' && creatingNiche, newNiche, form.niche),
           source: form.source.trim(),
           source_url: form.sourceUrl.trim(),
           category: form.category.trim(),
@@ -489,10 +546,13 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
 
         {form.section === 'findings' && (
           <div className={styles.row}>
-            <label className={styles.field}>
-              <span className={styles.label}>Niche</span>
-              <input className={styles.input} type="text" value={form.niche} onChange={update('niche')} placeholder="General" />
-            </label>
+            <NicheField
+              niche={form.niche}
+              creating={creatingNiche}
+              newNiche={newNiche}
+              onSelect={selectNiche}
+              onNewNiche={setNewNiche}
+            />
             <label className={styles.field}>
               <span className={styles.label}>Source</span>
               <input className={styles.input} type="text" value={form.source} onChange={update('source')} placeholder="Newsletter name" />

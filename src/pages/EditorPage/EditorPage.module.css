@@ -355,6 +355,14 @@ select.input {
   appearance: auto;
 }
 
+.newNicheInput {
+  margin-top: var(--space-xs);
+}
+
+.newNicheInput::placeholder {
+  color: var(--color-text-tertiary);
+}
+
 .bodyHeaderRight {
   display: flex;
   align-items: center;

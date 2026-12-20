@@ -6,23 +6,13 @@ import postStyles from '../BlogPostPage/BlogPostPage.module.css';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
+import { SECTIONS, SECTION_IDS, sectionLabel, authMessage } from './editorSections';
+import RichEditor from '../../components/RichEditor/RichEditor';
+import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
+
+export { SECTIONS, sectionLabel, authMessage };
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-export const SECTIONS = [
-  { id: 'blog', label: 'Blog', path: '/blog' },
-  { id: 'findings', label: 'Findings', path: '/findings' },
-  { id: 'garden', label: 'Garden', path: '/garden' },
-  { id: 'til', label: 'Today I learned', path: '/til' },
-  { id: 'reviews', label: 'Reviews', path: '/reviews' },
-];
-
-const SECTION_IDS = SECTIONS.map((section) => section.id);
-
-export function sectionLabel(id) {
-  const found = SECTIONS.find((section) => section.id === id);
-  return found ? found.label : id;
-}
 
 function publicPath(section, slug) {
   if (section === 'til') return '/til';
@@ -77,16 +67,6 @@ function estimateReadTime(body, format) {
   const text = format === 'html' ? body.replace(/<[^>]+>/g, ' ') : body;
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200)) + ' min read';
-}
-
-export function authMessage(status) {
-  if (status === 401) {
-    return 'You are signed out. Sign in with GitHub to use the editor.';
-  }
-  if (status === 503) {
-    return 'Editor is not configured yet.';
-  }
-  return '';
 }
 
 async function readJson(response) {
@@ -215,6 +195,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState('');
   const [status, setStatus] = useState(null);
+  const [mode, setMode] = useState('rich');
+  const modeChosen = useRef(false);
   const bodyRef = useRef(null);
   const pendingSelection = useRef(null);
 
@@ -225,6 +207,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
   useEffect(() => {
     if (!editing) {
       setForm(emptyForm(initialSection));
+      setMode('rich');
       setLoading(false);
       return undefined;
     }
@@ -244,7 +227,9 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
           });
           return;
         }
-        setForm(formFromData(data, routeSlug, sourceSection));
+        const loaded = formFromData(data, routeSlug, sourceSection);
+        setForm(loaded);
+        if (!modeChosen.current) setMode(defaultEditorMode(loaded.format, loaded.body));
         setVersions(versionsFrom(data));
         setSaved({
           exists: true,
@@ -400,6 +385,12 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
   }
 
   const htmlPost = form.format === 'html';
+  const richMode = mode === 'rich' && !htmlPost;
+  const modeNote = richMode ? '' : richModeNote(form.format, form.body);
+  const chooseMode = (next) => {
+    modeChosen.current = true;
+    setMode(next);
+  };
   const busy = Boolean(saving) || (editing && !versions.liveSha && !versions.draftSha);
   const sectionChanged = editing && saved.exists && form.section !== sourceSection;
   let badge = 'New post';
@@ -546,10 +537,42 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
               Live Preview
             </button>
           </div>
-          <span className={styles.formatNote}>{htmlPost ? 'HTML body' : (form.format === 'text' ? 'Plain text body' : 'Markdown body')}</span>
+          <div className={styles.bodyHeaderRight}>
+            <span className={styles.formatNote}>{htmlPost ? 'HTML body' : (form.format === 'text' ? 'Plain text body' : 'Markdown body')}</span>
+            {tab === 'write' && (
+              <div className={styles.modeToggle} role="group" aria-label="Editor mode">
+                <button
+                  type="button"
+                  className={richMode ? styles.modeActive : styles.modeButton}
+                  aria-pressed={richMode}
+                  disabled={htmlPost}
+                  onClick={() => chooseMode('rich')}
+                >
+                  Rich
+                </button>
+                <button
+                  type="button"
+                  className={richMode ? styles.modeButton : styles.modeActive}
+                  aria-pressed={!richMode}
+                  onClick={() => chooseMode('markdown')}
+                >
+                  Markdown
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {tab === 'write' ? (
+        {tab === 'write' && modeNote && <p className={styles.modeNote}>{modeNote}</p>}
+
+        {tab === 'write' && richMode ? (
+          <RichEditor
+            value={form.body}
+            disabled={busy}
+            placeholder="Tell your story..."
+            onChange={(body) => setForm((prev) => ({ ...prev, body }))}
+          />
+        ) : tab === 'write' ? (
           <div className={styles.bodyArea}>
             {!htmlPost && <MarkdownToolbar onAction={applyFormat} disabled={busy} />}
             <textarea

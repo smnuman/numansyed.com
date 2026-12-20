@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
@@ -14,8 +14,10 @@ import ReviewsPage from './pages/ReviewsPage/ReviewsPage';
 import ReviewDetailPage from './pages/ReviewDetailPage/ReviewDetailPage';
 import AboutPage from './pages/AboutPage/AboutPage';
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
-import EditorPage from './pages/EditorPage/EditorPage';
+
 import DraftsPage from './pages/DraftsPage/DraftsPage';
+const EditorPage = lazy(() => import('./pages/EditorPage/EditorPage'));
+
 import './App.css';
 
 function App() {
@@ -42,9 +44,9 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/write" element={<EditorPage />} />
-            <Route path="/edit/:section/:slug" element={<EditorPage />} />
-            <Route path="/edit/:slug" element={<EditorPage />} />
+            <Route path="/write" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
+            <Route path="/edit/:section/:slug" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
+            <Route path="/edit/:slug" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
             <Route path="/drafts" element={<DraftsPage />} />
             <Route path="/garden" element={<GardenPage />} />
             <Route path="/garden/:slug" element={<GardenNotePage />} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { authMessage, sectionLabel } from '../EditorPage/EditorPage';
+import { authMessage, sectionLabel } from '../EditorPage/editorSections';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import styles from './DraftsPage.module.css';

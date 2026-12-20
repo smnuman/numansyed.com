@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { blogPosts } from '../../data/blogPosts';
 import { useEditorSignedIn } from '../EditorAuth/EditLink';
+import { WRITE_MENU_SECTIONS, WRITE_SECTION_EVENT, readWriteSection, rememberWriteSection } from '../../pages/EditorPage/editorSections';
 import styles from './Header.module.css';
 
 const ComposeIcon = () => (
@@ -10,6 +11,176 @@ const ComposeIcon = () => (
     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z" />
   </svg>
 );
+
+
+const WriteMenu = ({ wrapperClass, buttonClass, routeKey, onNavigate }) => {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef(null);
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
+  const dismissed = useRef(false);
+  const menuId = React.useId();
+  const navigate = useNavigate();
+  const [current, setCurrent] = useState(() => readWriteSection());
+
+  useEffect(() => {
+    const sync = () => setCurrent(readWriteSection());
+    sync();
+    window.addEventListener(WRITE_SECTION_EVENT, sync);
+    return () => window.removeEventListener(WRITE_SECTION_EVENT, sync);
+  }, [routeKey]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [routeKey]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        dismissed.current = true;
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (dismissed.current && wrapperRef.current && !wrapperRef.current.contains(e.target)) dismissed.current = false;
+    };
+    document.addEventListener('pointermove', onMove);
+    return () => document.removeEventListener('pointermove', onMove);
+  }, []);
+
+  const items = () => [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])];
+
+  const focusItem = (index) => {
+    requestAnimationFrame(() => {
+      const list = items();
+      if (list.length) list[(index + list.length) % list.length].focus();
+    });
+  };
+
+  const onButtonKeyDown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setOpen(true);
+      focusItem(e.key === 'ArrowDown' ? 0 : -1);
+    }
+  };
+
+  const onMenuKeyDown = (e) => {
+    const list = items();
+    const index = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusItem(index + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusItem(index - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusItem(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusItem(-1);
+    } else if (e.key === 'Tab') {
+      setOpen(false);
+    }
+  };
+
+  const onButtonClick = (e) => {
+    const touch = e.detail > 0 && window.matchMedia('(pointer: coarse)').matches;
+    if (touch) {
+      if (open) {
+        dismissed.current = true;
+        setOpen(false);
+      } else {
+        dismissed.current = false;
+        setOpen(true);
+      }
+      return;
+    }
+    setOpen(false);
+    onNavigate?.();
+    navigate('/write?section=' + readWriteSection());
+  };
+
+
+  const onPointerEnter = (e) => {
+    if (e.pointerType === 'mouse' && !dismissed.current) setOpen(true);
+  };
+
+  const onPointerLeave = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    dismissed.current = false;
+    if (wrapperRef.current && wrapperRef.current.contains(document.activeElement) && document.activeElement !== buttonRef.current) return;
+    setOpen(false);
+  };
+
+  const onBlur = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+  };
+
+  return (
+    <div
+      className={wrapperClass ? styles.writeMenu + ' ' + wrapperClass : styles.writeMenu}
+      ref={wrapperRef}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onBlur={onBlur}
+    >
+      <button
+        type="button"
+        ref={buttonRef}
+        className={buttonClass}
+        title="Write"
+        aria-label="Write"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={onButtonClick}
+        onKeyDown={onButtonKeyDown}
+      >
+        <ComposeIcon />
+      </button>
+      {open && (
+        <div className={styles.writeDropdown}>
+          <div className={styles.writeMenuList} role="menu" id={menuId} aria-label="Write in section" ref={menuRef} onKeyDown={onMenuKeyDown}>
+            {WRITE_MENU_SECTIONS.map((section) => (
+              <Link
+                key={section.id}
+                to={section.to}
+                role="menuitem"
+                className={styles.writeMenuItem}
+                onClick={() => {
+                  rememberWriteSection(section.id);
+                  setCurrent(section.id);
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                aria-current={section.id === current ? 'true' : undefined}
+              >
+                <span>{section.label}</span>
+                <span className={styles.writeMenuCheck} aria-hidden="true">{section.id === current ? '\u2713' : ''}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const Header = ({ toggleTheme, currentTheme }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -281,9 +452,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
           </div>
           
           {signedIn && (
-            <Link to="/write" className={styles.writeButton} title="Write" aria-label="Write" onClick={closeMenu}>
-              <ComposeIcon />
-            </Link>
+            <WriteMenu buttonClass={styles.writeButton} routeKey={location.pathname + location.search} onNavigate={closeMenu} />
           )}
           
           <button onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
@@ -312,9 +481,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
         </div>
 
         {signedIn && (
-          <Link to="/write" className={styles.writeButtonMobile} title="Write" aria-label="Write" onClick={closeMenu}>
-            <ComposeIcon />
-          </Link>
+          <WriteMenu wrapperClass={styles.writeMenuMobile} buttonClass={styles.writeButtonMobile} routeKey={location.pathname + location.search} onNavigate={closeMenu} />
         )}
 
         <button 

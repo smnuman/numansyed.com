@@ -50,7 +50,7 @@ const WritingSection = () => (
           <li><strong>Reviews</strong>: reviews with a <strong>Category</strong> and a <strong>Rating</strong> from 0 to 5.</li>
         </ul>
         <p className={styles.text}>
-          When you are signed in as smnuman, a compose icon (a square with a pen) appears in the header and takes you to New post, and a small pencil icon appears on each Blog post, Finding, Garden note,
+          When you are signed in as smnuman, a compose icon (a square with a pen) appears in the header. Hover over it to open a short list of sections in the same order as the menu above, and pick one to start a new post straight in that section. On a touch screen, tapping the icon opens the same list. The list starts with a checkmark beside Today I learned and remembers the last section you picked, either from this list or from the Section dropdown on New post, for the rest of the browser session. Clicking the icon itself opens New post in that remembered section. Signing out clears the memory, so the checkmark goes back to Today I learned. A small pencil icon appears on each Blog post, Finding, Garden note,
           review, and Today I learned entry. Click the pencil to open that item in the editor. Visitors never see the compose icon or the pencil. If you are signed out, go straight to <code>/write</code> or <code>/admin</code> and use <strong>Sign in with GitHub</strong>.
         </p>
       </Section>

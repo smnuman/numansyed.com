@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { clearWriteSection } from '../pages/EditorPage/editorSections';
 
 async function readJson(response) {
   try {
@@ -31,6 +32,7 @@ export function useEditorAuth() {
   }, [reloadKey]);
 
   const signOut = useCallback(async () => {
+    clearWriteSection();
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
     } catch {

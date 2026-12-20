@@ -200,6 +200,69 @@
   background-color: var(--color-bg-hover);
 }
 
+
+.writeMenu {
+  position: relative;
+  display: inline-flex;
+}
+
+.writeMenuMobile {
+  display: none;
+  margin-left: auto;
+}
+
+.writeDropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding-top: 6px;
+  z-index: 1100;
+}
+
+.writeMenuList {
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  padding: 6px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.writeMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.writeMenuCheck {
+  min-width: 1em;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-align: right;
+}
+
+.writeMenuItem:hover,
+.writeMenuItem:focus-visible {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-hover);
+  outline: none;
+}
+
+:global([data-theme='dark']) .writeMenuList {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .headerContainer {
@@ -230,6 +293,10 @@
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
+  }
+
+  .writeMenuMobile {
+    display: inline-flex;
   }
 
   .writeButtonMobile {

@@ -1,0 +1,189 @@
+import React, { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
+import { useEditorAuth } from '../../hooks/useEditorAuth';
+import styles from './AdminPage.module.css';
+
+const VARIABLES = [
+  'GITHUB_TOKEN',
+  'GITHUB_OAUTH_CLIENT_ID',
+  'GITHUB_OAUTH_CLIENT_SECRET',
+  'SESSION_SECRET',
+  'VITE_GISCUS_REPO_ID',
+  'VITE_GISCUS_CATEGORY',
+  'VITE_GISCUS_CATEGORY_ID',
+];
+
+const Section = ({ title, children }) => (
+  <section className={styles.section}>
+    <h2 className={styles.sectionTitle}>{title}</h2>
+    {children}
+  </section>
+);
+
+const ShortcutsSection = ({ signOut }) => (
+      <Section title="Quick shortcuts">
+        <div className={styles.shortcuts}>
+          <Link to="/write" className={styles.primaryButton}>New post</Link>
+          <Link to="/drafts" className={styles.button}>Drafts</Link>
+          <SignOutButton onSignOut={signOut} />
+        </div>
+        <ul className={styles.externalLinks}>
+          <li><a href="https://github.com/smnuman/numansyed.com" target="_blank" rel="noopener noreferrer">GitHub repo</a></li>
+          <li><a href="https://github.com/smnuman/numansyed.com/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a></li>
+          <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a></li>
+        </ul>
+      </Section>
+);
+
+const WritingSection = () => (
+      <Section title="How writing and editing work">
+        <p className={styles.text}>
+          Open <Link to="/write">New post</Link> and pick a <strong>Section</strong> at the top of the editor. You can also
+          start straight in one section with a link such as <code>/write?section=garden</code>. The five sections are:
+        </p>
+        <ul className={styles.list}>
+          <li><strong>Blog</strong>: longer articles at <code>/blog</code>.</li>
+          <li><strong>Findings</strong>: short finds and notes with extra fields for <strong>Niche</strong>, <strong>Source</strong>, and <strong>Source URL</strong>.</li>
+          <li><strong>Garden</strong>: growing notes with a <strong>Growth stage</strong> of Seedling, Budding, or Evergreen.</li>
+          <li><strong><code>/til</code> (Today I learned)</strong>: short lessons that use <strong>Tags</strong> to group related entries.</li>
+          <li><strong>Reviews</strong>: reviews with a <strong>Category</strong> and a <strong>Rating</strong> from 0 to 5.</li>
+        </ul>
+        <p className={styles.text}>
+          When you are signed in as smnuman, a compose icon (a square with a pen) appears in the header and takes you to New post, and a small pencil icon appears on each Blog post, Finding, Garden note,
+          review, and Today I learned entry. Click the pencil to open that item in the editor. Visitors never see the compose icon or the pencil. If you are signed out, go straight to <code>/write</code> or <code>/admin</code> and use <strong>Sign in with GitHub</strong>.
+        </p>
+      </Section>
+);
+
+const DraftsSection = () => (
+      <Section title="Save Draft and Publish">
+        <ul className={styles.list}>
+          <li>
+            <strong>New post, then Save Draft:</strong> the post is saved privately with <code>draft: true</code>. Visitors
+            cannot see it, and it shows up on the <Link to="/drafts">Drafts</Link> page.
+          </li>
+          <li>
+            <strong>Live post, then Save Draft:</strong> the published post stays exactly as it is for visitors. Your
+            work in progress is saved privately in the section&apos;s <code>.drafts/</code> folder. It loads again the next
+            time you open Edit or <Link to="/drafts">Drafts</Link>, marked <em>Draft edit (live post unchanged)</em>.
+          </li>
+          <li>
+            <strong>Publish:</strong> the live post is updated, which takes about 20 to 40 seconds while Cloudflare Pages
+            rebuilds the site. Any temporary <code>.drafts/</code> copy is deleted automatically.
+          </li>
+        </ul>
+      </Section>
+);
+
+const MovingSection = () => (
+      <Section title="Moving a post to another section">
+        <p className={styles.text}>
+          If a post ended up in the wrong section, open it with the pencil icon, change the <strong>Section</strong> dropdown,
+          and click <strong>Publish</strong>. The file moves to the new section and the old copy is removed, so there are no
+          duplicates. If you change the section and click <strong>Save Draft</strong> instead, the live post stays where it is
+          and the new section is remembered in the private draft.
+        </p>
+      </Section>
+);
+
+const EditorTipsSection = () => (
+      <Section title="Editor tips and shortcuts">
+        <ul className={styles.list}>
+          <li>
+            Highlight some text to open the floating formatting menu: Bold (<kbd>Cmd</kbd>+<kbd>B</kbd> or <kbd>Ctrl</kbd>+<kbd>B</kbd>),
+            Italic (<kbd>Cmd</kbd>+<kbd>I</kbd> or <kbd>Ctrl</kbd>+<kbd>I</kbd>), H2, H3, Link (<kbd>Cmd</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>),
+            Quote, and Inline code.
+          </li>
+          <li>
+            Click the <strong>+</strong> button on a blank line to insert a heading, bullet list, numbered list, quote,
+            code block, divider, or image.
+          </li>
+          <li>
+            Use the <strong>Rich / Markdown</strong> toggle in the corner of the body area to switch modes at any time.
+            Switching keeps your content as it is. In Markdown mode the formatting toolbar sits above the text.
+          </li>
+          <li>
+            Older posts written in HTML open in Markdown mode, so their raw HTML stays intact.
+          </li>
+          <li>
+            Switch to the <strong>Live Preview</strong> tab to see how the post will look on the site.
+          </li>
+        </ul>
+      </Section>
+);
+
+const MaintenanceSection = () => (
+      <Section title="Maintenance and secrets">
+        <p className={styles.text}>
+          The site needs these seven variables under <strong>Cloudflare Pages, Settings, Variables and secrets</strong> for
+          Production:
+        </p>
+        <ul className={styles.variables}>
+          {VARIABLES.map((name) => <li key={name}><code>{name}</code></li>)}
+        </ul>
+        <ul className={styles.list}>
+          <li>
+            <code>GITHUB_TOKEN</code> is a fine-grained GitHub personal access token, and it has an expiration date. If
+            saving starts failing with sign-in or permission errors months from now, create a new token on GitHub with
+            <strong> Contents: Read and write</strong> on <code>smnuman/numansyed.com</code>, then update <code>GITHUB_TOKEN</code> in Cloudflare Pages.
+          </li>
+          <li>
+            After you change any Cloudflare Pages variable, redeploy so the new value takes effect: go to
+            <strong> Deployments, All deployments</strong>, open the <strong>...</strong> menu on the top Production row, and choose
+            <strong> Retry deployment</strong>.
+          </li>
+          <li>
+            <strong>Reader comments (Giscus):</strong> comments are stored and moderated in GitHub Discussions under the
+            <strong> General</strong> category.
+          </li>
+        </ul>
+      </Section>
+);
+
+const StyleSection = () => (
+      <Section title="Style reminder">
+        <p className={styles.text}>
+          Keep <code>/til</code> abbreviated only as the menu title. Everywhere else in posts, stories, and excerpts, write
+          &quot;Today I learned&quot;.
+        </p>
+      </Section>
+);
+
+const AdminGuide = ({ signOut }) => {
+  useEffect(() => {
+    document.title = 'Admin | Numan Syed';
+  }, []);
+
+  return (
+    <div className={styles.adminPage}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <h1 className={styles.heading}>Admin</h1>
+          <p className={styles.intro}>
+            Your private hub for writing, editing, and looking after numansyed.com. Only you can see this page.
+          </p>
+        </header>
+
+        <ShortcutsSection signOut={signOut} />
+        <WritingSection />
+        <DraftsSection />
+        <MovingSection />
+        <EditorTipsSection />
+        <MaintenanceSection />
+        <StyleSection />
+      </div>
+    </div>
+  );
+};
+
+const AdminPage = () => {
+  const { auth, signOut } = useEditorAuth();
+
+  if (auth !== 'signed-in') {
+    return <EditorAuthGate auth={auth} title="Admin" />;
+  }
+  return <AdminGuide signOut={signOut} />;
+};
+
+export default AdminPage;

@@ -45,7 +45,7 @@ export function postsConfigured(env) {
 export function validateReturnTo(value) {
   if (typeof value !== 'string') return DEFAULT_RETURN_TO;
   if (CONTROL_CHAR_RE.test(value) || value.length > 200) return DEFAULT_RETURN_TO;
-  if (value === '/drafts' || RETURN_TO_WRITE_RE.test(value)) return value;
+  if (value === '/drafts' || value === '/admin' || RETURN_TO_WRITE_RE.test(value)) return value;
   if (RETURN_TO_EDIT_RE.test(value) || RETURN_TO_SECTION_EDIT_RE.test(value)) return value;
   return DEFAULT_RETURN_TO;
 }

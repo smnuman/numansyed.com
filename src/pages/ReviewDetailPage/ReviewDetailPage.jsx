@@ -1,0 +1,50 @@
+import React from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { getReviewBySlug, renderStars } from '../../data/reviews';
+import styles from './ReviewDetailPage.module.css';
+import GiscusComments from '../../components/GiscusComments/GiscusComments';
+import NotFoundPage from '../NotFoundPage/NotFoundPage';
+
+const ReviewDetailPage = () => {
+  const { slug } = useParams();
+  const review = getReviewBySlug(slug);
+
+  if (!review) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <div className={styles.reviewDetailPage}>
+      <article className={styles.reviewContent}>
+        <header className={styles.reviewHeader}>
+          {review.category && (
+            <span className={styles.categoryBadge}>{review.category}</span>
+          )}
+          <h1 className={styles.reviewTitle}>{review.title}</h1>
+          <div className={styles.reviewMeta}>
+            <span className={styles.reviewRating} aria-label={'Rating: ' + review.rating + ' out of 5'}>
+              <span aria-hidden="true">{renderStars(review.rating)}</span> ({review.rating}/5)
+            </span>
+            <span className={styles.metaDot}>·</span>
+            <span>Reviewed on: {review.date}</span>
+          </div>
+        </header>
+
+        <div
+          className={styles.reviewBody}
+          dangerouslySetInnerHTML={{ __html: review.contentHtml }}
+        />
+
+        <footer className={styles.reviewFooter}>
+          <Link to="/reviews" className={styles.backLink}>
+            &larr; Back to Reviews
+          </Link>
+        </footer>
+
+        <GiscusComments slug={'review-' + review.slug} />
+      </article>
+    </div>
+  );
+};
+
+export default ReviewDetailPage;

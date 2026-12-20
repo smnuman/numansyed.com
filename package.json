@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/build-stories.mjs",
+    "predev": "node scripts/build-stories.mjs && node scripts/build-blog.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/build-stories.mjs",
+    "prebuild": "node scripts/build-stories.mjs && node scripts/build-blog.mjs",
     "build": "vite build",
     "build:stories": "node scripts/build-stories.mjs",
+    "build:blog": "node scripts/build-blog.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
 import HomePage from './pages/HomePage/HomePage';
@@ -16,9 +16,48 @@ import AboutPage from './pages/AboutPage/AboutPage';
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
 
 import DraftsPage from './pages/DraftsPage/DraftsPage';
+import { useNoIndexPrivatePages } from './hooks/useNoIndexPrivatePages';
 const EditorPage = lazy(() => import('./pages/EditorPage/EditorPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage/AdminPage'));
 
 import './App.css';
+
+const editorFallback = <p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>;
+const adminFallback = <p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading...</p>;
+
+const AdminRoute = () => {
+  const { pathname } = useLocation();
+  if (pathname !== '/admin') return <Navigate to="/admin" replace />;
+  return <Suspense fallback={adminFallback}><AdminPage /></Suspense>;
+};
+
+const AppRoutes = () => {
+  useNoIndexPrivatePages();
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/blog" element={<BlogPage />} />
+      <Route path="/blog/:slug" element={<BlogPostPage />} />
+      <Route path="/write" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
+      <Route path="/edit/:section/:slug" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
+      <Route path="/edit/:slug" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
+      <Route path="/drafts" element={<DraftsPage />} />
+      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/garden" element={<GardenPage />} />
+      <Route path="/garden/:slug" element={<GardenNotePage />} />
+      <Route path="/findings" element={<FindingsPage />} />
+      <Route path="/findings/:slug" element={<FindingDetailPage />} />
+      <Route path="/stories" element={<Navigate to="/findings" replace />} />
+      <Route path="/stories/welcome-to-stories" element={<Navigate to="/findings/welcome-to-findings" replace />} />
+      <Route path="/stories/:slug" element={<Navigate to="/findings" replace />} />
+      <Route path="/til" element={<TILPage />} />
+      <Route path="/reviews" element={<ReviewsPage />} />
+      <Route path="/reviews/:slug" element={<ReviewDetailPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+};
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -40,27 +79,7 @@ function App() {
       <div className="app-container">
         <Header toggleTheme={toggleTheme} currentTheme={theme} />
         <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/write" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
-            <Route path="/edit/:section/:slug" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
-            <Route path="/edit/:slug" element={<Suspense fallback={<p style={{ padding: '48px 24px', textAlign: 'center' }}>Loading editor...</p>}><EditorPage /></Suspense>} />
-            <Route path="/drafts" element={<DraftsPage />} />
-            <Route path="/garden" element={<GardenPage />} />
-            <Route path="/garden/:slug" element={<GardenNotePage />} />
-            <Route path="/findings" element={<FindingsPage />} />
-            <Route path="/findings/:slug" element={<FindingDetailPage />} />
-            <Route path="/stories" element={<Navigate to="/findings" replace />} />
-            <Route path="/stories/welcome-to-stories" element={<Navigate to="/findings/welcome-to-findings" replace />} />
-            <Route path="/stories/:slug" element={<Navigate to="/findings" replace />} />
-            <Route path="/til" element={<TILPage />} />
-            <Route path="/reviews" element={<ReviewsPage />} />
-            <Route path="/reviews/:slug" element={<ReviewDetailPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <AppRoutes />
         </main>
         <Footer />
       </div>

@@ -55,3 +55,32 @@
 .signOutButton:hover {
   color: var(--color-text-primary);
 }
+
+.editIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--color-text-tertiary);
+  vertical-align: middle;
+  text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.editIcon:hover,
+.editIcon:focus-visible {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-hover);
+  text-decoration: none;
+}
+
+.editIcon:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.editIcon svg {
+  display: block;
+}

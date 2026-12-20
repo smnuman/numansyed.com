@@ -6,7 +6,7 @@ import postStyles from '../BlogPostPage/BlogPostPage.module.css';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
-import { SECTIONS, SECTION_IDS, sectionLabel, authMessage } from './editorSections';
+import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
 import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
 
@@ -280,6 +280,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
       return next;
     });
     if (key === 'slug') setSlugTouched(true);
+    if (key === 'section' && !editing) rememberWriteSection(value);
   };
 
   const previewReadTime = useMemo(() => {
@@ -627,9 +628,9 @@ const EditorPage = () => {
   const { slug, section } = useParams();
   const [searchParams] = useSearchParams();
   const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
-  const routeSection = section && SECTION_IDS.includes(section) ? section : 'blog';
+  const routeSection = editRouteSection(section);
   const querySection = searchParams.get('section');
-  const initialSection = SECTION_IDS.includes(querySection) ? querySection : 'blog';
+  const initialSection = newPostSection(querySection, readWriteSection());
   const unknownSection = Boolean(section && !SECTION_IDS.includes(section));
 
   useEffect(() => {

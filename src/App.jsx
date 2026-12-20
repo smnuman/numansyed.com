@@ -43,6 +43,7 @@ function App() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/write" element={<EditorPage />} />
+            <Route path="/edit/:section/:slug" element={<EditorPage />} />
             <Route path="/edit/:slug" element={<EditorPage />} />
             <Route path="/drafts" element={<DraftsPage />} />
             <Route path="/garden" element={<GardenPage />} />

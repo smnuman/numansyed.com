@@ -1,6 +1,10 @@
 const OWNER_LOGIN = 'smnuman';
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RETURN_TO_RE = /^\/edit\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SECTION_RE = '(?:blog|findings|garden|til|reviews)';
+const SLUG_PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const RETURN_TO_EDIT_RE = new RegExp('^/edit/' + SLUG_PART + '$');
+const RETURN_TO_SECTION_EDIT_RE = new RegExp('^/edit/' + SECTION_RE + '/' + SLUG_PART + '$');
+const RETURN_TO_WRITE_RE = new RegExp('^/write(?:\\?section=' + SECTION_RE + ')?$');
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const TOKEN_PART_RE = /^[A-Za-z0-9_-]+$/;
 const STATE_TTL_S = 600;
 const CLOCK_SKEW_S = 60;
@@ -40,8 +44,9 @@ export function postsConfigured(env) {
 
 export function validateReturnTo(value) {
   if (typeof value !== 'string') return DEFAULT_RETURN_TO;
-  if (value === '/write' || value === '/drafts') return value;
-  if (RETURN_TO_RE.test(value) && SLUG_RE.test(value.slice('/edit/'.length))) return value;
+  if (CONTROL_CHAR_RE.test(value) || value.length > 200) return DEFAULT_RETURN_TO;
+  if (value === '/drafts' || RETURN_TO_WRITE_RE.test(value)) return value;
+  if (RETURN_TO_EDIT_RE.test(value) || RETURN_TO_SECTION_EDIT_RE.test(value)) return value;
   return DEFAULT_RETURN_TO;
 }
 

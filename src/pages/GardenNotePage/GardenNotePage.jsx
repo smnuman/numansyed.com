@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { gardenNotes, statusInfo } from '../../data/gardenNotes';
 import styles from './GardenNotePage.module.css';
+import EditLink from '../../components/EditorAuth/EditLink';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const GardenNotePage = () => {
@@ -32,6 +33,7 @@ const GardenNotePage = () => {
             <span>Last updated: {note.lastUpdated}</span>
             <span className={styles.metaDot}>&middot;</span>
             <span>Planted: {note.created}</span>
+            <EditLink section="garden" slug={note.slug} className={styles.editLink} />
           </div>
         </header>
 

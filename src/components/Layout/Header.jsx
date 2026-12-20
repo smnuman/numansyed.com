@@ -155,6 +155,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/blog" 
+              title="Thoughts, tutorials, and lessons learned."
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/blog') || location.pathname.startsWith('/blog/') ? { color: 'var(--color-text-primary)' } : {}}
@@ -163,6 +164,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/findings" 
+              title="Newsletter digests, written as short notes worth keeping."
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/findings') || location.pathname.startsWith('/findings/') ? { color: 'var(--color-text-primary)' } : {}}
@@ -171,6 +173,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/garden" 
+              title="Ideas growing at their own pace — from seedlings to evergreen notes."
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/garden') || location.pathname.startsWith('/garden/') ? { color: 'var(--color-text-primary)' } : {}}
@@ -179,6 +182,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/til" 
+              title="Bite-sized things I pick up every day."
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/til') ? { color: 'var(--color-text-primary)' } : {}}
@@ -187,6 +191,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/reviews" 
+              title="My thoughts on books, software, hardware, and more."
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/reviews') ? { color: 'var(--color-text-primary)' } : {}}
@@ -195,6 +200,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </Link>
             <Link 
               to="/about" 
+              title="Hi, I'm Numan Syed"
               className={styles.navLink} 
               onClick={closeMenu}
               style={isActive('/about') ? { color: 'var(--color-text-primary)' } : {}}
@@ -292,9 +298,9 @@ const Header = ({ toggleTheme, currentTheme }) => {
             )}
           </button>
           
-          <button className={styles.avatar} aria-label="User menu">
+          <Link to="/about" className={styles.avatar} title="About Numan" aria-label="About Numan">
             <span className={styles.avatarInitial}>N</span>
-          </button>
+          </Link>
         </div>
 
         <button 

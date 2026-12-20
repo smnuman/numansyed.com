@@ -1,0 +1,259 @@
+.richEditor {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-bg);
+  padding: var(--space-lg) var(--space-lg) var(--space-xl) calc(var(--space-lg) + 36px);
+  min-height: 420px;
+}
+
+.richEditor:focus-within {
+  border-color: var(--color-border-strong);
+}
+
+.prose {
+  outline: none;
+  min-height: 360px;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-primary);
+}
+
+.prose p {
+  margin-top: var(--space-xl);
+}
+
+.prose > p:first-child {
+  margin-top: 0;
+}
+
+.prose h1,
+.prose h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  margin-top: var(--space-3xl);
+  margin-bottom: var(--space-md);
+  letter-spacing: -0.3px;
+  line-height: var(--leading-snug);
+}
+
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-md);
+  line-height: var(--leading-snug);
+}
+
+.prose ul,
+.prose ol {
+  margin-top: var(--space-xl);
+  padding-left: var(--space-xl);
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose li {
+  margin-bottom: var(--space-sm);
+  padding-left: var(--space-sm);
+}
+
+.prose li p {
+  margin-top: 0;
+}
+
+.prose li::marker {
+  color: var(--color-text-tertiary);
+}
+
+.prose a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-tertiary);
+  text-underline-offset: 3px;
+}
+
+.prose blockquote {
+  margin: var(--space-xl) 0;
+  padding-left: var(--space-lg);
+  border-left: 3px solid var(--color-text-primary);
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.prose code {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 0.9em;
+  background-color: var(--color-bg-elevated);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.prose pre {
+  margin: var(--space-xl) 0;
+  padding: var(--space-lg);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+[data-theme="dark"] .prose pre {
+  background-color: #1e1e1e;
+}
+
+.prose pre code {
+  background: transparent;
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: var(--space-xl) 0;
+}
+
+.prose hr {
+  border: none;
+  margin: var(--space-2xl) 0;
+  text-align: center;
+}
+
+.prose hr::before {
+  content: '...';
+  letter-spacing: 0.6em;
+  color: var(--color-text-tertiary);
+}
+
+.prose p:global(.is-editor-empty):first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-text-tertiary);
+}
+
+.menu,
+.insertItems,
+.urlForm {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 6px;
+  background-color: #242424;
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .menu,
+[data-theme="dark"] .insertItems,
+[data-theme="dark"] .urlForm {
+  background-color: #2e2e2e;
+  border: 1px solid var(--color-border-strong);
+}
+
+.insertItems {
+  flex-wrap: wrap;
+}
+
+.menuButton,
+.menuButtonActive {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.8);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menuButton:hover,
+.menuButtonActive {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.menuButton:focus-visible,
+.menuButtonActive:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.urlForm {
+  gap: 4px;
+}
+
+.urlInput {
+  width: 200px;
+  max-width: 40vw;
+  height: 30px;
+  padding: 0 8px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.urlInput::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.insertMenu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plusButton,
+.plusButtonOpen {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-text-tertiary);
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.plusButton:hover,
+.plusButtonOpen {
+  color: var(--color-text-primary);
+  border-color: var(--color-text-secondary);
+}
+
+.plusButtonOpen {
+  transform: rotate(45deg);
+}
+
+@media (max-width: 640px) {
+  .richEditor {
+    padding-left: var(--space-md);
+    padding-top: calc(var(--space-lg) + 36px);
+  }
+}

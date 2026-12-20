@@ -4,12 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/build-findings.mjs && node scripts/build-blog.mjs",
+    "predev": "node scripts/build-findings.mjs && node scripts/build-blog.mjs && node scripts/build-garden.mjs && node scripts/build-til.mjs && node scripts/build-reviews.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/build-findings.mjs && node scripts/build-blog.mjs",
+    "prebuild": "node scripts/build-findings.mjs && node scripts/build-blog.mjs && node scripts/build-garden.mjs && node scripts/build-til.mjs && node scripts/build-reviews.mjs",
     "build": "vite build",
     "build:findings": "node scripts/build-findings.mjs",
     "build:blog": "node scripts/build-blog.mjs",
+    "build:garden": "node scripts/build-garden.mjs",
+    "build:til": "node scripts/build-til.mjs",
+    "build:reviews": "node scripts/build-reviews.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

@@ -23,6 +23,9 @@ function walkMarkdownFiles(dir) {
 
   const files = [];
   for (const entry of readdirSync(dir)) {
+    if (entry.startsWith('.')) {
+      continue;
+    }
     const fullPath = path.join(dir, entry);
     if (statSync(fullPath).isDirectory()) {
       files.push(...walkMarkdownFiles(fullPath));
@@ -111,6 +114,11 @@ function relative(filePath) {
   return path.relative(ROOT, filePath);
 }
 
+function isDraft(filePath) {
+  const { data } = matter(readFileSync(filePath, 'utf8'));
+  return data.draft === true || String(data.draft ?? '').trim().toLowerCase() === 'true';
+}
+
 function parseFinding(filePath) {
   const raw = readFileSync(filePath, 'utf8');
   const { data, content } = matter(raw);
@@ -151,7 +159,7 @@ function parseFinding(filePath) {
 
 export function buildFindings() {
   const files = walkMarkdownFiles(CONTENT_DIR).sort();
-  const findings = files.map(parseFinding);
+  const findings = files.filter((filePath) => !isDraft(filePath)).map(parseFinding);
 
   const seen = new Map();
   for (const finding of findings) {

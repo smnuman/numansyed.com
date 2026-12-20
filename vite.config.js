@@ -2,6 +2,27 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { buildFindings } from './scripts/build-findings.mjs'
 import { buildBlog } from './scripts/build-blog.mjs'
+import { buildGarden } from './scripts/build-garden.mjs'
+import { buildTil } from './scripts/build-til.mjs'
+import { buildReviews } from './scripts/build-reviews.mjs'
+
+function contentPlugin(name, dir, build) {
+  return {
+    name,
+    buildStart() {
+      build()
+    },
+    configureServer(server) {
+      build()
+      server.watcher.add(dir)
+      server.watcher.on('all', (_event, file) => {
+        if (file.replaceAll('\\', '/').includes(dir)) {
+          build()
+        }
+      })
+    },
+  }
+}
 
 function findingsPlugin() {
   return {
@@ -41,5 +62,12 @@ function blogPlugin() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), findingsPlugin(), blogPlugin()],
+  plugins: [
+    react(),
+    findingsPlugin(),
+    blogPlugin(),
+    contentPlugin('build-garden', 'content/garden', buildGarden),
+    contentPlugin('build-til', 'content/til', buildTil),
+    contentPlugin('build-reviews', 'content/reviews', buildReviews),
+  ],
 })

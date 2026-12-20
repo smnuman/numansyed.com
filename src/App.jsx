@@ -11,6 +11,7 @@ import FindingsPage from './pages/FindingsPage/FindingsPage';
 import FindingDetailPage from './pages/FindingDetailPage/FindingDetailPage';
 import TILPage from './pages/TILPage/TILPage';
 import ReviewsPage from './pages/ReviewsPage/ReviewsPage';
+import ReviewDetailPage from './pages/ReviewDetailPage/ReviewDetailPage';
 import AboutPage from './pages/AboutPage/AboutPage';
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
 import EditorPage from './pages/EditorPage/EditorPage';
@@ -53,6 +54,7 @@ function App() {
             <Route path="/stories/:slug" element={<Navigate to="/findings" replace />} />
             <Route path="/til" element={<TILPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/reviews/:slug" element={<ReviewDetailPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

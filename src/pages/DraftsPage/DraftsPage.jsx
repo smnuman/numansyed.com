@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authMessage } from '../EditorPage/EditorPage';
+import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
+import { useEditorAuth } from '../../hooks/useEditorAuth';
 import styles from './DraftsPage.module.css';
 
-const DraftsPage = () => {
+const DraftsList = ({ signOut, markSignedOut, markUnconfigured }) => {
   const [drafts, setDrafts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -21,6 +23,8 @@ const DraftsPage = () => {
         }
         if (cancelled) return;
         if (!response.ok) {
+          if (response.status === 401) markSignedOut();
+          if (response.status === 503) markUnconfigured();
           setError(authMessage(response.status) || data.error || 'Could not load drafts.');
           return;
         }
@@ -42,7 +46,10 @@ const DraftsPage = () => {
       <div className={styles.container}>
         <div className={styles.topBar}>
           <h1 className={styles.heading}>Drafts</h1>
-          <Link to="/write" className={styles.newButton}>New post</Link>
+          <div className={styles.topActions}>
+            <SignOutButton onSignOut={signOut} />
+            <Link to="/write" className={styles.newButton}>New post</Link>
+          </div>
         </div>
 
         {loading && <p className={styles.muted}>Loading drafts...</p>}
@@ -83,6 +90,19 @@ const DraftsPage = () => {
       </div>
     </div>
   );
+};
+
+const DraftsPage = () => {
+  const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
+
+  useEffect(() => {
+    if (auth !== 'signed-in') document.title = 'Drafts | Numan Syed';
+  }, [auth]);
+
+  if (auth !== 'signed-in') {
+    return <EditorAuthGate auth={auth} title="Drafts" />;
+  }
+  return <DraftsList signOut={signOut} markSignedOut={markSignedOut} markUnconfigured={markUnconfigured} />;
 };
 
 export default DraftsPage;

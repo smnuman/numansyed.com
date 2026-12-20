@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { marked } from 'marked';
 import styles from './EditorPage.module.css';
 import postStyles from '../BlogPostPage/BlogPostPage.module.css';
+import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
+import { useEditorAuth } from '../../hooks/useEditorAuth';
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MONTHS = [
@@ -88,11 +90,11 @@ export function parsePostFile(content) {
 }
 
 export function authMessage(status) {
-  if (status === 401 || status === 403) {
-    return 'You are not signed in through Cloudflare Access. Open this page after signing in, then try again.';
+  if (status === 401) {
+    return 'You are signed out. Sign in with GitHub to use the editor.';
   }
   if (status === 503) {
-    return 'The editor is not configured yet. Cloudflare Access and the GitHub token need to be set on Cloudflare Pages.';
+    return 'Editor is not configured yet.';
   }
   return '';
 }
@@ -173,7 +175,7 @@ const LivePreview = ({ form, readTime, displayDateText }) => {
   );
 };
 
-const EditorPage = () => {
+const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
   const { slug: routeSlug } = useParams();
   const editing = Boolean(routeSlug);
   const [form, setForm] = useState(emptyForm);
@@ -205,6 +207,8 @@ const EditorPage = () => {
         const data = await readJson(response);
         if (cancelled) return;
         if (!response.ok) {
+          if (response.status === 401) markSignedOut();
+          if (response.status === 503) markUnconfigured();
           setStatus({
             kind: 'error',
             text: authMessage(response.status) || data.error || 'Could not load this post.',
@@ -294,6 +298,8 @@ const EditorPage = () => {
       });
       const data = await readJson(response);
       if (!response.ok) {
+        if (response.status === 401) markSignedOut();
+        if (response.status === 503) markUnconfigured();
         setStatus({
           kind: 'error',
           text: authMessage(response.status) || data.error || 'Saving failed (HTTP ' + response.status + ').',
@@ -344,6 +350,7 @@ const EditorPage = () => {
           </div>
           <div className={styles.actions}>
             <Link to="/drafts" className={styles.draftsLink}>Drafts</Link>
+            <SignOutButton onSignOut={signOut} />
             <button type="button" className={styles.draftButton} onClick={save(true)} disabled={busy}>
               {saving === 'draft' ? 'Saving...' : 'Save Draft'}
             </button>
@@ -446,6 +453,27 @@ const EditorPage = () => {
         )}
       </form>
     </div>
+  );
+};
+
+const EditorPage = () => {
+  const { slug } = useParams();
+  const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
+
+  useEffect(() => {
+    if (auth !== 'signed-in') document.title = slug ? 'Edit post | Numan Syed' : 'Write | Numan Syed';
+  }, [auth, slug]);
+
+  if (auth !== 'signed-in') {
+    return <EditorAuthGate auth={auth} title={slug ? 'Edit post' : 'Write a post'} />;
+  }
+  return (
+    <Editor
+      key={slug || 'new'}
+      signOut={signOut}
+      markSignedOut={markSignedOut}
+      markUnconfigured={markUnconfigured}
+    />
   );
 };
 

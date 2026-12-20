@@ -1,0 +1,57 @@
+.gatePage {
+  padding: var(--space-2xl) 0 var(--space-3xl);
+}
+
+.gate {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.heading {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.text {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+}
+
+.signInButton {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: #ffffff;
+  background-color: var(--color-text-primary);
+  border-radius: 99px;
+  padding: var(--space-sm) var(--space-lg);
+  transition: opacity var(--transition-fast);
+}
+
+.signInButton:hover {
+  color: #ffffff;
+  opacity: 0.85;
+}
+
+.signOutButton {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  padding: var(--space-sm);
+  cursor: pointer;
+}
+
+.signOutButton:hover {
+  color: var(--color-text-primary);
+}

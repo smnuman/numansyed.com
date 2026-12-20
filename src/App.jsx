@@ -13,6 +13,8 @@ import TILPage from './pages/TILPage/TILPage';
 import ReviewsPage from './pages/ReviewsPage/ReviewsPage';
 import AboutPage from './pages/AboutPage/AboutPage';
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
+import EditorPage from './pages/EditorPage/EditorPage';
+import DraftsPage from './pages/DraftsPage/DraftsPage';
 import './App.css';
 
 function App() {
@@ -39,6 +41,9 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/write" element={<EditorPage />} />
+            <Route path="/edit/:slug" element={<EditorPage />} />
+            <Route path="/drafts" element={<DraftsPage />} />
             <Route path="/garden" element={<GardenPage />} />
             <Route path="/garden/:slug" element={<GardenNotePage />} />
             <Route path="/stories" element={<StoriesPage />} />

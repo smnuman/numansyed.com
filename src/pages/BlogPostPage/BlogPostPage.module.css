@@ -358,3 +358,15 @@
     margin: 0 auto;
   }
 }
+
+.editLink {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  transition: color var(--transition-fast);
+}
+
+.editLink:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}

@@ -18,6 +18,12 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .heading {
   font-family: var(--font-sans);
   font-size: var(--text-2xl);

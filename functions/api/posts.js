@@ -1,3 +1,5 @@
+import { hasValidSession, postsConfigured } from '../../server/editorAuth.js';
+
 const REPO = 'smnuman/numansyed.com';
 const BRANCH = 'main';
 const CONTENT_DIR = 'content/blog';
@@ -7,8 +9,6 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PATH_RE = /^content\/blog\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.md$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
 const MAX_BODY_CHARS = 200000;
-const CERT_TTL_MS = 10 * 60 * 1000;
-const CLOCK_SKEW_S = 60;
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -16,8 +16,6 @@ const MONTHS = [
 const MANAGED_KEYS = new Set([
   'title', 'slug', 'date', 'display_date', 'excerpt', 'tags', 'read_time', 'format', 'draft',
 ]);
-
-const certCache = new Map();
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -34,32 +32,6 @@ function json(data, status = 200) {
       'Cache-Control': 'no-store',
     },
   });
-}
-
-function teamDomain(value) {
-  return String(value).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-}
-
-function base64UrlToBytes(input) {
-  if (!/^[A-Za-z0-9_-]+$/.test(input)) {
-    throw new HttpError(401, 'Malformed access token');
-  }
-  const base64 = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
-
-function decodeJsonSegment(segment) {
-  try {
-    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(segment)));
-  } catch {
-    throw new HttpError(401, 'Malformed access token');
-  }
 }
 
 function utf8ToBase64(text) {
@@ -80,90 +52,13 @@ function base64ToUtf8(base64) {
   return new TextDecoder().decode(bytes);
 }
 
-async function loadCerts(domain) {
-  const cached = certCache.get(domain);
-  if (cached && Date.now() - cached.fetchedAt < CERT_TTL_MS) {
-    return cached.keys;
-  }
-  const response = await fetch('https://' + domain + '/cdn-cgi/access/certs');
-  if (!response.ok) {
-    throw new HttpError(503, 'Could not load Cloudflare Access signing keys');
-  }
-  const body = await response.json();
-  const keys = Array.isArray(body?.keys) ? body.keys : [];
-  certCache.set(domain, { keys, fetchedAt: Date.now() });
-  return keys;
-}
-
-async function verifySignature(jwk, signingInput, signature) {
-  const key = await crypto.subtle.importKey(
-    'jwk',
-    { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['verify'],
-  );
-  return crypto.subtle.verify(
-    'RSASSA-PKCS1-v1_5',
-    key,
-    signature,
-    new TextEncoder().encode(signingInput),
-  );
-}
-
-function checkClaims(claims, domain, audience) {
-  const now = Math.floor(Date.now() / 1000);
-  const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!aud.includes(audience)) {
-    throw new HttpError(401, 'Access token audience mismatch');
-  }
-  if (claims.iss !== 'https://' + domain) {
-    throw new HttpError(401, 'Access token issuer mismatch');
-  }
-  if (typeof claims.exp !== 'number' || claims.exp <= now - CLOCK_SKEW_S) {
-    throw new HttpError(401, 'Access token expired');
-  }
-  if (claims.nbf !== undefined && (typeof claims.nbf !== 'number' || claims.nbf > now + CLOCK_SKEW_S)) {
-    throw new HttpError(401, 'Access token not yet valid');
-  }
-}
-
-async function verifyAccessJwt(token, domain, audience) {
-  const parts = token.split('.');
-  if (parts.length !== 3) {
-    throw new HttpError(401, 'Malformed access token');
-  }
-  const header = decodeJsonSegment(parts[0]);
-  const claims = decodeJsonSegment(parts[1]);
-  if (!header || header.alg !== 'RS256' || typeof header.kid !== 'string') {
-    throw new HttpError(401, 'Unsupported access token');
-  }
-  const keys = await loadCerts(domain);
-  const jwk = keys.find((key) => key.kid === header.kid && key.kty === 'RSA');
-  if (!jwk) {
-    throw new HttpError(401, 'Unknown access token signing key');
-  }
-  let valid = false;
-  try {
-    valid = await verifySignature(jwk, parts[0] + '.' + parts[1], base64UrlToBytes(parts[2]));
-  } catch {
-    valid = false;
-  }
-  if (!valid) {
-    throw new HttpError(401, 'Invalid access token signature');
-  }
-  checkClaims(claims || {}, domain, audience);
-}
-
 async function authorize(request, env) {
-  if (!env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD || !env.GITHUB_TOKEN) {
+  if (!postsConfigured(env)) {
     throw new HttpError(503, 'Editor API is not configured');
   }
-  const token = request.headers.get('Cf-Access-Jwt-Assertion');
-  if (!token) {
-    throw new HttpError(401, 'Cloudflare Access sign-in required');
+  if (!(await hasValidSession(request, env.SESSION_SECRET))) {
+    throw new HttpError(401, 'Sign in with GitHub to use the editor');
   }
-  await verifyAccessJwt(token.trim(), teamDomain(env.CF_ACCESS_TEAM_DOMAIN), env.CF_ACCESS_AUD);
 }
 
 function githubHeaders(env) {

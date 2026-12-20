@@ -1,0 +1,192 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
+import { marked } from 'marked';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT_DIR = path.join(ROOT, 'content', 'findings');
+const OUTPUT_DIR = path.join(ROOT, 'src', 'generated');
+const OUTPUT_FILE = path.join(OUTPUT_DIR, 'findings.json');
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SOURCE_FIELDS = ['newsletter', 'subject', 'gmail_message_id', 'gmail_thread_id', 'url'];
+
+marked.setOptions({
+  gfm: true,
+  breaks: false,
+});
+
+function walkMarkdownFiles(dir) {
+  if (!existsSync(dir)) {
+    return [];
+  }
+
+  const files = [];
+  for (const entry of readdirSync(dir)) {
+    const fullPath = path.join(dir, entry);
+    if (statSync(fullPath).isDirectory()) {
+      files.push(...walkMarkdownFiles(fullPath));
+    } else if (entry.endsWith('.md')) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+function slugFromFilename(filePath) {
+  const base = path.basename(filePath, '.md');
+  const dated = base.match(/^\d{4}-\d{2}-\d{2}-(.+)$/);
+  return dated ? dated[1] : base;
+}
+
+function normalizeDate(value, filePath) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const year = value.getUTCFullYear();
+    const month = String(value.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(value.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  const date = String(value ?? '').trim();
+  if (!DATE_RE.test(date)) {
+    throw new Error(`${relative(filePath)}: "date" must be YYYY-MM-DD`);
+  }
+  return date;
+}
+
+function asString(value) {
+  if (value == null) return '';
+  return String(value).trim();
+}
+
+function normalizeTags(value, filePath) {
+  if (value == null || value === '') return [];
+  if (typeof value === 'string') {
+    return value.split(',').map((tag) => tag.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(value)) {
+    throw new Error(`${relative(filePath)}: "tags" must be an array of strings`);
+  }
+  return value.map((tag) => asString(tag)).filter(Boolean);
+}
+
+function normalizeSources(value, filePath) {
+  if (value == null || value === '') return [];
+  if (!Array.isArray(value)) {
+    throw new Error(`${relative(filePath)}: "sources" must be an array of objects`);
+  }
+
+  return value.map((source, index) => {
+    if (!source || typeof source !== 'object' || Array.isArray(source)) {
+      throw new Error(`${relative(filePath)}: sources[${index}] must be an object`);
+    }
+
+    const normalized = {};
+    for (const field of SOURCE_FIELDS) {
+      const fieldValue = asString(source[field]);
+      if (fieldValue) {
+        normalized[field] = fieldValue;
+      }
+    }
+    return normalized;
+  });
+}
+
+function excerptFromMarkdown(markdown) {
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/[*_~>#-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (plain.length <= 220) return plain;
+  return `${plain.slice(0, 217).trimEnd()}…`;
+}
+
+function relative(filePath) {
+  return path.relative(ROOT, filePath);
+}
+
+function parseFinding(filePath) {
+  const raw = readFileSync(filePath, 'utf8');
+  const { data, content } = matter(raw);
+  const body = content.trim();
+
+  const title = asString(data.title);
+  const niche = asString(data.niche);
+  const slug = asString(data.slug) || slugFromFilename(filePath);
+
+  if (!title) {
+    throw new Error(`${relative(filePath)}: missing required field "title"`);
+  }
+  if (data.date == null || data.date === '') {
+    throw new Error(`${relative(filePath)}: missing required field "date"`);
+  }
+  if (!niche) {
+    throw new Error(`${relative(filePath)}: missing required field "niche"`);
+  }
+  if (!slug) {
+    throw new Error(`${relative(filePath)}: missing required field "slug"`);
+  }
+
+  const date = normalizeDate(data.date, filePath);
+  const excerpt = asString(data.excerpt) || excerptFromMarkdown(body);
+
+  return {
+    title,
+    date,
+    slug,
+    niche,
+    tags: normalizeTags(data.tags, filePath),
+    excerpt,
+    sources: normalizeSources(data.sources, filePath),
+    html: marked.parse(body),
+    sourcePath: relative(filePath),
+  };
+}
+
+export function buildFindings() {
+  const files = walkMarkdownFiles(CONTENT_DIR).sort();
+  const findings = files.map(parseFinding);
+
+  const seen = new Map();
+  for (const finding of findings) {
+    if (seen.has(finding.slug)) {
+      throw new Error(
+        `Duplicate finding slug "${finding.slug}" in ${seen.get(finding.slug)} and ${finding.sourcePath}`,
+      );
+    }
+    seen.set(finding.slug, finding.sourcePath);
+  }
+
+  findings.sort((a, b) => {
+    if (a.date === b.date) return a.slug.localeCompare(b.slug);
+    return a.date < b.date ? 1 : -1;
+  });
+
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(
+    OUTPUT_FILE,
+    `${JSON.stringify({ findings }, null, 2)}\n`,
+    'utf8',
+  );
+
+  return findings;
+}
+
+const isDirectRun = process.argv[1]
+  && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  try {
+    const findings = buildFindings();
+    console.log(`Wrote ${findings.length} finding${findings.length === 1 ? '' : 's'} to ${relative(OUTPUT_FILE)}`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}

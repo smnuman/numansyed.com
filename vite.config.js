@@ -1,20 +1,20 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { buildStories } from './scripts/build-stories.mjs'
+import { buildFindings } from './scripts/build-findings.mjs'
 import { buildBlog } from './scripts/build-blog.mjs'
 
-function storiesPlugin() {
+function findingsPlugin() {
   return {
-    name: 'build-stories',
+    name: 'build-findings',
     buildStart() {
-      buildStories()
+      buildFindings()
     },
     configureServer(server) {
-      buildStories()
-      server.watcher.add('content/stories')
+      buildFindings()
+      server.watcher.add('content/findings')
       server.watcher.on('all', (_event, file) => {
-        if (file.replaceAll('\\', '/').includes('content/stories')) {
-          buildStories()
+        if (file.replaceAll('\\', '/').includes('content/findings')) {
+          buildFindings()
         }
       })
     },
@@ -41,5 +41,5 @@ function blogPlugin() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), storiesPlugin(), blogPlugin()],
+  plugins: [react(), findingsPlugin(), blogPlugin()],
 })

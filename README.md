@@ -8,7 +8,7 @@ A personal blog and portfolio website inspired by Medium.com's clean, minimalist
 - Dark/Light theme support
 - Blog posts with reading time estimates
 - **Digital Garden** — evolving notes with maturity stages (seedling/budding/evergreen), connected notes, and topic filtering
-- **Stories** — Git-backed newsletter digests published from Markdown in `content/stories/`
+- **Findings** — Git-backed newsletter digests published from Markdown in `content/findings/`
 - **Today I Learned (TIL)** — bite-sized daily learning entries with inline code rendering and topic filtering
 - Fuzzy search across titles, excerpts, content, and tags
 - Clickable topic tags with filtering across all sections
@@ -58,9 +58,9 @@ pnpm preview
 
 ```
 content/
-└── stories/                 # Markdown newsletter digests (YYYY/YYYY-MM-DD-slug.md)
+└── findings/                # Markdown newsletter digests (YYYY/YYYY-MM-DD-slug.md)
 scripts/
-└── build-stories.mjs        # Parses stories into src/generated/stories.json
+└── build-findings.mjs       # Parses findings into src/generated/findings.json
 src/
 ├── components/
 │   └── Layout/
@@ -69,7 +69,7 @@ src/
 ├── data/
 │   ├── blogPosts.js
 │   ├── gardenNotes.js
-│   ├── stories.js
+│   ├── findings.js
 │   └── tilEntries.js
 ├── generated/               # Build output (gitignored)
 ├── pages/
@@ -78,8 +78,8 @@ src/
 │   ├── BlogPostPage/
 │   ├── GardenPage/
 │   ├── GardenNotePage/
-│   ├── StoriesPage/
-│   ├── StoryPage/
+│   ├── FindingsPage/
+│   ├── FindingDetailPage/
 │   ├── TILPage/
 │   ├── ReviewsPage/
 │   ├── AboutPage/
@@ -89,9 +89,9 @@ src/
 └── index.css
 ```
 
-## Publishing a Story
+## Publishing a Finding
 
-Add a Markdown file at `content/stories/YYYY/YYYY-MM-DD-slug.md` with YAML front matter:
+Add a Markdown file at `content/findings/YYYY/YYYY-MM-DD-slug.md` with YAML front matter:
 
 ```yaml
 ---
@@ -111,7 +111,7 @@ sources:
 ---
 ```
 
-Required fields are `title`, `date`, and `niche`. `slug` falls back to the filename slug when omitted. `pnpm dev` and `pnpm build` regenerate `src/generated/stories.json` automatically.
+Required fields are `title`, `date`, and `niche`. `slug` falls back to the filename slug when omitted. `pnpm dev` and `pnpm build` regenerate `src/generated/findings.json` automatically.
 
 ## Screenshots
 
@@ -140,6 +140,11 @@ npm run build
 A revert branch `pre-medium-style-redesign` exists for rolling back the Medium-style redesign if needed.
 
 ## Changelog
+
+### 2026-12-20 — Findings
+- Renamed the newsletter-digest section from Stories to Findings (`/findings` and `/findings/:slug`)
+- Old `/stories` links redirect to `/findings`, and `/stories/welcome-to-stories` redirects to `/findings/welcome-to-findings`
+- Markdown files now live in `content/findings/` and compile to `src/generated/findings.json`
 
 ### 2026-12-19 — Stories
 - Added Git-backed Stories section (`/stories`) for newsletter digests

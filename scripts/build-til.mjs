@@ -103,6 +103,7 @@ function parseEntry({ data, content, filePath }, index) {
 
   return {
     id: asString(data.id) || slug || 'til-' + String(index + 1).padStart(3, '0'),
+    slug,
     date: asString(data.display_date) || formatDisplayDate(isoDate),
     title,
     content: content.trim(),

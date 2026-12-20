@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getReviewBySlug, renderStars } from '../../data/reviews';
 import styles from './ReviewDetailPage.module.css';
+import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
@@ -27,6 +28,7 @@ const ReviewDetailPage = () => {
             </span>
             <span className={styles.metaDot}>·</span>
             <span>Reviewed on: {review.date}</span>
+            <EditLink section="reviews" slug={review.slug} className={styles.editLink} />
           </div>
         </header>
 

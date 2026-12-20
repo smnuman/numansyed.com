@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getFindingBySlug, formatFindingDate } from '../../data/findings';
 import styles from './FindingDetailPage.module.css';
+import EditLink from '../../components/EditorAuth/EditLink';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const FindingDetailPage = () => {
@@ -25,6 +26,7 @@ const FindingDetailPage = () => {
           <h1 className={styles.storyTitle}>{finding.title}</h1>
           <div className={styles.metaLine}>
             <span>{formatFindingDate(finding.date)}</span>
+            <EditLink section="findings" slug={finding.slug} className={styles.editLink} />
           </div>
         </header>
 

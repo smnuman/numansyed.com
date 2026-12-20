@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { tilEntries, tilTopics } from '../../data/tilEntries';
+import EditLink from '../../components/EditorAuth/EditLink';
 import styles from './TILPage.module.css';
 
 const renderContentWithInlineCode = (content) => {
@@ -53,7 +54,10 @@ const TILPage = () => {
         {filteredEntries.length > 0 ? (
           filteredEntries.map((entry) => (
             <article key={entry.id} className={styles.entryItem}>
-              <span className={styles.entryDate}>{entry.date}</span>
+              <span className={styles.entryDate}>
+                {entry.date}
+                <EditLink section="til" slug={entry.slug} className={styles.editLink} />
+              </span>
               <h2 className={styles.entryTitle}>{entry.title}</h2>
               <p className={styles.entryContent}>
                 {renderContentWithInlineCode(entry.content)}

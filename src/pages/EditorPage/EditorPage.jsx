@@ -1,15 +1,52 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { marked } from 'marked';
 import styles from './EditorPage.module.css';
 import postStyles from '../BlogPostPage/BlogPostPage.module.css';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
+import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const SECTIONS = [
+  { id: 'blog', label: 'Blog', path: '/blog' },
+  { id: 'findings', label: 'Findings', path: '/findings' },
+  { id: 'garden', label: 'Garden', path: '/garden' },
+  { id: 'til', label: 'Today I learned', path: '/til' },
+  { id: 'reviews', label: 'Reviews', path: '/reviews' },
+];
+
+const SECTION_IDS = SECTIONS.map((section) => section.id);
+
+export function sectionLabel(id) {
+  const found = SECTIONS.find((section) => section.id === id);
+  return found ? found.label : id;
+}
+
+function publicPath(section, slug) {
+  if (section === 'til') return '/til';
+  return '/' + section + '/' + slug;
+}
+
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const TOOLBAR_BUTTONS = [
+  { action: 'bold', label: 'B', title: 'Bold (Cmd+B / Ctrl+B)', style: { fontWeight: 700 } },
+  { action: 'italic', label: 'I', title: 'Italic (Cmd+I / Ctrl+I)', style: { fontStyle: 'italic' } },
+  { action: 'h2', label: 'H2', title: 'Heading 2' },
+  { action: 'h3', label: 'H3', title: 'Heading 3' },
+  { action: 'link', label: 'Link', title: 'Link (Cmd+K / Ctrl+K)' },
+  { action: 'bullet', label: '• List', title: 'Bullet list' },
+  { action: 'numbered', label: '1. List', title: 'Numbered list' },
+  { action: 'quote', label: 'Quote', title: 'Quote' },
+  { action: 'code', label: '</>', title: 'Inline code' },
+  { action: 'codeblock', label: '{ }', title: 'Code block' },
+  { action: 'divider', label: '―', title: 'Divider' },
+  { action: 'image', label: 'Image', title: 'Image' },
 ];
 
 marked.setOptions({ gfm: true, breaks: false });
@@ -42,53 +79,6 @@ function estimateReadTime(body, format) {
   return Math.max(1, Math.ceil(words / 200)) + ' min read';
 }
 
-function unquote(value) {
-  const text = value.trim();
-  if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
-    return text.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-  }
-  if (text.length >= 2 && text.startsWith("'") && text.endsWith("'")) {
-    return text.slice(1, -1).replace(/''/g, "'");
-  }
-  return text;
-}
-
-export function parsePostFile(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  const fields = {
-    title: '', slug: '', date: '', display_date: '', excerpt: '', tags: [], format: 'markdown', draft: false, read_time: '',
-  };
-  const body = match ? content.slice(match[0].length) : content;
-  const lines = match ? match[1].split(/\r?\n/) : [];
-  let inTags = false;
-
-  for (const line of lines) {
-    const item = line.match(/^\s+-\s+(.*)$/);
-    if (inTags && item) {
-      fields.tags.push(unquote(item[1]));
-      continue;
-    }
-    const pair = line.match(/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/);
-    if (!pair) continue;
-    inTags = pair[1] === 'tags';
-    const value = pair[2].trim();
-    if (pair[1] === 'tags') {
-      if (value.startsWith('[')) {
-        fields.tags = value.slice(1, -1).split(',').map(unquote).filter(Boolean);
-      } else if (value) {
-        fields.tags = value.split(',').map(unquote).filter(Boolean);
-      }
-    } else if (pair[1] === 'draft') {
-      fields.draft = unquote(value).toLowerCase() === 'true';
-    } else if (pair[1] in fields) {
-      fields[pair[1]] = pair[1] === 'date' ? value.replace(/^["']|["']$/g, '') : unquote(value);
-    }
-  }
-
-  if (fields.format !== 'html') fields.format = 'markdown';
-  return { ...fields, body: body.replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, '') };
-}
-
 export function authMessage(status) {
   if (status === 401) {
     return 'You are signed out. Sign in with GitHub to use the editor.';
@@ -118,15 +108,64 @@ function versionsFrom(data) {
   };
 }
 
-const emptyForm = () => ({
+const emptyForm = (section) => ({
+  section,
   title: '',
   slug: '',
   date: todayIso(),
   excerpt: '',
   tags: '',
+  readTime: '',
+  stage: 'seedling',
+  niche: 'General',
+  source: '',
+  sourceUrl: '',
+  category: '',
+  rating: '5',
   body: '',
   format: 'markdown',
 });
+
+function formFromData(data, routeSlug, sourceSection) {
+  const target = SECTION_IDS.includes(data.target_section) ? data.target_section : sourceSection;
+  return {
+    section: target,
+    title: data.title || '',
+    slug: data.slug || routeSlug,
+    date: data.date || todayIso(),
+    excerpt: data.excerpt || '',
+    tags: Array.isArray(data.tags) ? data.tags.join(', ') : '',
+    readTime: data.readTime || '',
+    stage: data.stage || 'seedling',
+    niche: data.niche || 'General',
+    source: data.source || '',
+    sourceUrl: data.source_url || '',
+    category: data.category || '',
+    rating: data.rating === null || data.rating === undefined ? '5' : String(data.rating),
+    body: data.body || '',
+    format: data.format || 'markdown',
+  };
+}
+
+const MarkdownToolbar = ({ onAction, disabled }) => (
+  <div className={styles.toolbar} role="toolbar" aria-label="Markdown formatting">
+    {TOOLBAR_BUTTONS.map((button) => (
+      <button
+        key={button.action}
+        type="button"
+        className={styles.toolbarButton}
+        title={button.title}
+        aria-label={button.title}
+        disabled={disabled}
+        style={button.style}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => onAction(button.action)}
+      >
+        {button.label}
+      </button>
+    ))}
+  </div>
+);
 
 const LivePreview = ({ form, readTime, displayDateText }) => {
   const html = form.format === 'html' ? form.body : marked.parse(form.body);
@@ -159,26 +198,16 @@ const LivePreview = ({ form, readTime, displayDateText }) => {
               <span key={tag} className={postStyles.tag}>{tag}</span>
             ))}
           </div>
-          <div className={postStyles.authorCard}>
-            <div className={postStyles.authorCardAvatar}>N</div>
-            <div className={postStyles.authorCardInfo}>
-              <span className={postStyles.authorCardName}>Written by Numan Syed</span>
-              <p className={postStyles.authorCardBio}>
-                Software engineer, writer, and chronic tinkerer. Writing about systems programming, developer tooling, and lessons from breaking things.
-              </p>
-            </div>
-          </div>
-          <span className={postStyles.backLink}>&larr; Back to Blog</span>
+          <span className={postStyles.backLink}>&larr; Back</span>
         </footer>
       </article>
     </div>
   );
 };
 
-const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
-  const { slug: routeSlug } = useParams();
+const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedOut, markUnconfigured }) => {
   const editing = Boolean(routeSlug);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(() => emptyForm(initialSection));
   const [slugTouched, setSlugTouched] = useState(false);
   const [versions, setVersions] = useState({ livePath: '', liveSha: '', draftPath: '', draftSha: '', hasLiveVersion: false, hasDraftEdit: false });
   const [saved, setSaved] = useState({ exists: false, draft: false, readTime: '', displayDate: '' });
@@ -186,6 +215,8 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState('');
   const [status, setStatus] = useState(null);
+  const bodyRef = useRef(null);
+  const pendingSelection = useRef(null);
 
   useEffect(() => {
     document.title = editing ? 'Edit post | Numan Syed' : 'Write | Numan Syed';
@@ -193,16 +224,14 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
 
   useEffect(() => {
     if (!editing) {
-      setForm(emptyForm());
-      setVersions({ livePath: '', liveSha: '', draftPath: '', draftSha: '', hasLiveVersion: false, hasDraftEdit: false });
-      setSaved({ exists: false, draft: false, readTime: '', displayDate: '' });
+      setForm(emptyForm(initialSection));
       setLoading(false);
       return undefined;
     }
     let cancelled = false;
     setLoading(true);
     setStatus(null);
-    fetch('/api/posts?slug=' + encodeURIComponent(routeSlug), { credentials: 'same-origin' })
+    fetch('/api/posts?section=' + encodeURIComponent(sourceSection) + '&slug=' + encodeURIComponent(routeSlug), { credentials: 'same-origin' })
       .then(async (response) => {
         const data = await readJson(response);
         if (cancelled) return;
@@ -215,22 +244,13 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
           });
           return;
         }
-        const parsed = parsePostFile(data.content || '');
-        setForm({
-          title: parsed.title,
-          slug: parsed.slug || routeSlug,
-          date: parsed.date,
-          excerpt: parsed.excerpt,
-          tags: parsed.tags.join(', '),
-          body: parsed.body,
-          format: parsed.format,
-        });
+        setForm(formFromData(data, routeSlug, sourceSection));
         setVersions(versionsFrom(data));
         setSaved({
           exists: true,
-          draft: Boolean(data.draft) || parsed.draft,
-          readTime: parsed.read_time,
-          displayDate: parsed.display_date,
+          draft: Boolean(data.draft),
+          readTime: data.readTime || '',
+          displayDate: data.display_date || '',
         });
       })
       .catch(() => {
@@ -242,7 +262,30 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
     return () => {
       cancelled = true;
     };
-  }, [editing, routeSlug]);
+  }, [editing, routeSlug, sourceSection]);
+
+  useLayoutEffect(() => {
+    const pending = pendingSelection.current;
+    if (!pending || !bodyRef.current) return;
+    pendingSelection.current = null;
+    bodyRef.current.focus();
+    bodyRef.current.setSelectionRange(pending.start, pending.end);
+  });
+
+  const applyFormat = (action) => {
+    const textarea = bodyRef.current;
+    if (!textarea) return;
+    const result = applyMarkdownFormat(action, textarea.value, textarea.selectionStart, textarea.selectionEnd);
+    pendingSelection.current = { start: result.start, end: result.end };
+    setForm((prev) => ({ ...prev, body: result.value }));
+  };
+
+  const onBodyKeyDown = (event) => {
+    const action = shortcutAction(event);
+    if (!action || form.format === 'html') return;
+    event.preventDefault();
+    applyFormat(action);
+  };
 
   const update = (key) => (event) => {
     const value = event.target.value;
@@ -255,15 +298,23 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
   };
 
   const previewReadTime = useMemo(() => {
+    if (form.readTime) return form.readTime;
     if (saved.readTime) return saved.readTime;
     return estimateReadTime(form.body, form.format);
-  }, [saved.readTime, saved.displayDate, form.date, form.body, form.format]);
+  }, [saved.readTime, form.readTime, form.body, form.format]);
 
   const validate = () => {
     if (!form.title.trim()) return 'Add a title before saving.';
     if (!SLUG_RE.test(form.slug)) return 'Slug must use lowercase letters, numbers, and single hyphens.';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) return 'Date must be YYYY-MM-DD.';
     if (!form.body.trim()) return 'Write something in the body before saving.';
+    if (form.section === 'reviews') {
+      const rating = Number(form.rating);
+      if (!Number.isFinite(rating) || rating < 0 || rating > 5) return 'Rating must be a number from 0 to 5.';
+    }
+    if (form.section === 'findings' && form.sourceUrl.trim() && !/^https?:\/\/\S+$/.test(form.sourceUrl.trim())) {
+      return 'Source URL must start with http:// or https://.';
+    }
     return '';
   };
 
@@ -282,11 +333,20 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          section: form.section,
+          sourceSection: editing ? sourceSection : form.section,
           title: form.title.trim(),
           slug: form.slug,
           date: form.date,
           excerpt: form.excerpt.trim(),
           tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+          readTime: form.readTime.trim(),
+          stage: form.stage,
+          niche: form.niche.trim(),
+          source: form.source.trim(),
+          source_url: form.sourceUrl.trim(),
+          category: form.category.trim(),
+          rating: Number(form.rating),
           body: form.body,
           format: form.format,
           draft,
@@ -308,16 +368,21 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
       }
       setVersions(versionsFrom(data));
       setSaved((prev) => ({ ...prev, exists: true, draft }));
+      const moved = !draft && editing && form.section !== sourceSection;
       setStatus({
         kind: 'success',
         draft,
         text: draft
           ? (data.hasDraftEdit
             ? 'Draft edit saved. The live post is unchanged for visitors until you publish.'
-            : 'Draft saved. It stays hidden from the blog until you publish it.')
-          : 'Post published.',
+            : 'Draft saved. It stays hidden from the site until you publish it.')
+          : (moved
+            ? 'Post published in ' + sectionLabel(form.section) + ' and removed from ' + sectionLabel(sourceSection) + '.'
+            : 'Post published.'),
         commitUrl: data.commitUrl || '',
         slug: data.slug || form.slug,
+        section: data.section || form.section,
+        moved,
       });
     } catch {
       setStatus({ kind: 'error', text: 'Could not reach the editor API.' });
@@ -336,6 +401,7 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
 
   const htmlPost = form.format === 'html';
   const busy = Boolean(saving) || (editing && !versions.liveSha && !versions.draftSha);
+  const sectionChanged = editing && saved.exists && form.section !== sourceSection;
   let badge = 'New post';
   if (versions.hasDraftEdit) badge = 'Draft edit (live post unchanged)';
   else if (saved.exists) badge = saved.draft ? 'Draft' : 'Published';
@@ -373,6 +439,14 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
 
         <div className={styles.row}>
           <label className={styles.field}>
+            <span className={styles.label}>Section</span>
+            <select className={styles.input} value={form.section} onChange={update('section')}>
+              {SECTIONS.map((section) => (
+                <option key={section.id} value={section.id}>{section.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.field}>
             <span className={styles.label}>Slug</span>
             <input className={styles.input} type="text" value={form.slug} onChange={update('slug')} placeholder="post-slug" />
           </label>
@@ -382,15 +456,74 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
           </label>
         </div>
 
-        <label className={styles.field}>
-          <span className={styles.label}>Excerpt</span>
-          <textarea className={styles.excerptInput} rows={2} value={form.excerpt} onChange={update('excerpt')} />
-        </label>
+        {sectionChanged && (
+          <p className={styles.moveNote}>
+            This post is in {sectionLabel(sourceSection)}. Publish moves it to {sectionLabel(form.section)}.
+            {' '}Save Draft keeps the live post in {sectionLabel(sourceSection)} and remembers the move.
+          </p>
+        )}
 
-        <label className={styles.field}>
-          <span className={styles.label}>Tags (comma-separated)</span>
-          <input className={styles.input} type="text" value={form.tags} onChange={update('tags')} placeholder="Git, GitHub" />
-        </label>
+        {form.section !== 'til' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Excerpt</span>
+            <textarea className={styles.excerptInput} rows={2} value={form.excerpt} onChange={update('excerpt')} />
+          </label>
+        )}
+
+        {form.section !== 'reviews' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Tags (comma-separated)</span>
+            <input className={styles.input} type="text" value={form.tags} onChange={update('tags')} placeholder="Git, GitHub" />
+          </label>
+        )}
+
+        {form.section === 'blog' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Read time</span>
+            <input className={styles.input} type="text" value={form.readTime} onChange={update('readTime')} placeholder={estimateReadTime(form.body, form.format)} />
+          </label>
+        )}
+
+        {form.section === 'garden' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Growth stage</span>
+            <select className={styles.input} value={form.stage} onChange={update('stage')}>
+              <option value="seedling">Seedling</option>
+              <option value="budding">Budding</option>
+              <option value="evergreen">Evergreen</option>
+            </select>
+          </label>
+        )}
+
+        {form.section === 'findings' && (
+          <div className={styles.row}>
+            <label className={styles.field}>
+              <span className={styles.label}>Niche</span>
+              <input className={styles.input} type="text" value={form.niche} onChange={update('niche')} placeholder="General" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Source</span>
+              <input className={styles.input} type="text" value={form.source} onChange={update('source')} placeholder="Newsletter name" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Source URL</span>
+              <input className={styles.input} type="url" value={form.sourceUrl} onChange={update('sourceUrl')} placeholder="https://" />
+            </label>
+          </div>
+        )}
+
+        {form.section === 'reviews' && (
+          <div className={styles.row}>
+            <label className={styles.field}>
+              <span className={styles.label}>Category</span>
+              <input className={styles.input} type="text" value={form.category} onChange={update('category')} placeholder="Book, Software, Hardware" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Rating (0 to 5)</span>
+              <input className={styles.input} type="number" min="0" max="5" step="0.5" value={form.rating} onChange={update('rating')} />
+            </label>
+          </div>
+        )}
 
         <div className={styles.bodyHeader}>
           <div className={styles.tabs} role="tablist">
@@ -413,17 +546,23 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
               Live Preview
             </button>
           </div>
-          <span className={styles.formatNote}>{htmlPost ? 'HTML body' : 'Markdown body'}</span>
+          <span className={styles.formatNote}>{htmlPost ? 'HTML body' : (form.format === 'text' ? 'Plain text body' : 'Markdown body')}</span>
         </div>
 
         {tab === 'write' ? (
-          <textarea
-            className={styles.bodyInput}
-            value={form.body}
-            onChange={update('body')}
-            placeholder={htmlPost ? 'HTML content' : 'Tell your story...'}
-            spellCheck={!htmlPost}
-          />
+          <div className={styles.bodyArea}>
+            {!htmlPost && <MarkdownToolbar onAction={applyFormat} disabled={busy} />}
+            <textarea
+              ref={bodyRef}
+              className={styles.bodyInput}
+              value={form.body}
+              onChange={update('body')}
+              onKeyDown={onBodyKeyDown}
+              placeholder={htmlPost ? 'HTML content' : 'Tell your story...'}
+              spellCheck={!htmlPost}
+              aria-label="Post body"
+            />
+          </div>
         ) : (
           <LivePreview form={form} readTime={previewReadTime} displayDateText={displayDate(form.date)} />
         )}
@@ -444,7 +583,12 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
                 ) : (
                   <>
                     Cloudflare Pages rebuilds the site automatically, so it appears on{' '}
-                    <Link to={'/blog/' + status.slug}>/blog/{status.slug}</Link> in a minute or two.
+                    <Link to={publicPath(status.section, status.slug)}>{publicPath(status.section, status.slug)}</Link> in a minute or two.
+                    {status.moved && (
+                      <>
+                        {' '}Open it again from <Link to={'/edit/' + status.section + '/' + status.slug}>/edit/{status.section}/{status.slug}</Link>.
+                      </>
+                    )}
                   </>
                 )}
               </p>
@@ -457,19 +601,34 @@ const Editor = ({ signOut, markSignedOut, markUnconfigured }) => {
 };
 
 const EditorPage = () => {
-  const { slug } = useParams();
+  const { slug, section } = useParams();
+  const [searchParams] = useSearchParams();
   const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
+  const routeSection = section && SECTION_IDS.includes(section) ? section : 'blog';
+  const querySection = searchParams.get('section');
+  const initialSection = SECTION_IDS.includes(querySection) ? querySection : 'blog';
+  const unknownSection = Boolean(section && !SECTION_IDS.includes(section));
 
   useEffect(() => {
     if (auth !== 'signed-in') document.title = slug ? 'Edit post | Numan Syed' : 'Write | Numan Syed';
   }, [auth, slug]);
 
+  if (unknownSection) {
+    return (
+      <div className={styles.editorPage}>
+        <p className={styles.loading}>Unknown section. Use blog, findings, garden, til, or reviews.</p>
+      </div>
+    );
+  }
   if (auth !== 'signed-in') {
     return <EditorAuthGate auth={auth} title={slug ? 'Edit post' : 'Write a post'} />;
   }
   return (
     <Editor
-      key={slug || 'new'}
+      key={(section || '') + '/' + (slug || 'new') + '/' + initialSection}
+      routeSlug={slug}
+      sourceSection={routeSection}
+      initialSection={initialSection}
       signOut={signOut}
       markSignedOut={markSignedOut}
       markUnconfigured={markUnconfigured}

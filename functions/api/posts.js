@@ -2,20 +2,31 @@ import { hasValidSession, postsConfigured } from '../../server/editorAuth.js';
 
 const REPO = 'smnuman/numansyed.com';
 const BRANCH = 'main';
-const CONTENT_DIR = 'content/blog';
-const DRAFTS_DIR = 'content/blog/.drafts';
+const SECTIONS = ['blog', 'findings', 'garden', 'til', 'reviews'];
+const SECTION_LABELS = {
+  blog: 'blog',
+  findings: 'findings',
+  garden: 'garden',
+  til: 'Today I learned',
+  reviews: 'reviews',
+};
+const GARDEN_STATUSES = ['seedling', 'budding', 'evergreen'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const PATH_RE = /^content\/blog\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.md$/;
 const SHA_RE = /^[0-9a-f]{40}$/;
 const MAX_BODY_CHARS = 200000;
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
-const MANAGED_KEYS = new Set([
-  'title', 'slug', 'date', 'display_date', 'excerpt', 'tags', 'read_time', 'format', 'draft',
-]);
+const COMMON_KEYS = ['title', 'slug', 'draft', 'target_section'];
+const MANAGED_KEYS = {
+  blog: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'tags', 'read_time', 'format'],
+  findings: [...COMMON_KEYS, 'date', 'excerpt', 'tags', 'niche'],
+  garden: [...COMMON_KEYS, 'status', 'created', 'last_updated', 'excerpt', 'tags', 'format'],
+  til: [...COMMON_KEYS, 'date', 'display_date', 'tags', 'format'],
+  reviews: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'category', 'rating', 'format'],
+};
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -81,42 +92,69 @@ function encodePath(path) {
   return path.split('/').map(encodeURIComponent).join('/');
 }
 
-async function listBlogFiles(env) {
-  const response = await github(env, '/contents/' + CONTENT_DIR + '?ref=' + BRANCH);
+function contentDir(section) {
+  return 'content/' + section;
+}
+
+function draftsDir(section) {
+  return contentDir(section) + '/.drafts';
+}
+
+function draftEditPath(section, slug) {
+  return draftsDir(section) + '/' + slug + '.md';
+}
+
+function isDraftEditPath(path) {
+  return /^content\/[a-z]+\/\.drafts\/[^/]+\.md$/.test(path);
+}
+
+function newFilePath(section, date, slug) {
+  const name = date + '-' + slug + '.md';
+  if (section === 'findings') return contentDir(section) + '/' + date.slice(0, 4) + '/' + name;
+  return contentDir(section) + '/' + name;
+}
+
+function pathAllowed(section, path) {
+  const prefix = contentDir(section) + '/';
+  if (!path.startsWith(prefix) || path.includes('..') || !path.endsWith('.md')) return false;
+  const rest = path.slice(prefix.length).split('/');
+  if (rest.some((part) => part.startsWith('.') && part !== '.drafts')) return false;
+  if (rest.includes('.drafts')) return rest.length === 2 && rest[0] === '.drafts';
+  return true;
+}
+
+async function listMarkdownFiles(env) {
+  const response = await github(env, '/git/trees/' + BRANCH + '?recursive=1');
   if (response.status === 404) return [];
   if (!response.ok) {
-    throw new HttpError(502, 'Could not list blog posts on GitHub');
+    throw new HttpError(502, 'Could not list content files on GitHub');
   }
-  const entries = await response.json();
-  return markdownFiles(entries);
+  const data = await response.json();
+  const tree = Array.isArray(data.tree) ? data.tree : [];
+  return tree
+    .filter((entry) => entry.type === 'blob' && typeof entry.path === 'string')
+    .filter((entry) => SECTIONS.some((section) => pathAllowed(section, entry.path)))
+    .map((entry) => ({ path: entry.path, sha: entry.sha }));
 }
 
-function markdownFiles(entries) {
-  return (Array.isArray(entries) ? entries : []).filter(
-    (entry) => entry.type === 'file' && entry.name.endsWith('.md') && !entry.name.startsWith('.'),
-  );
+function filesInSection(files, section) {
+  const prefix = contentDir(section) + '/';
+  return files.filter((file) => file.path.startsWith(prefix) && !isDraftEditPath(file.path));
 }
 
-async function listDraftEditFiles(env) {
-  const response = await github(env, '/contents/' + DRAFTS_DIR + '?ref=' + BRANCH);
-  if (response.status === 404) return [];
-  if (!response.ok) {
-    throw new HttpError(502, 'Could not list draft edits on GitHub');
-  }
-  return markdownFiles(await response.json());
-}
-
-function draftEditPath(slug) {
-  return DRAFTS_DIR + '/' + slug + '.md';
+function draftEditsInSection(files, section) {
+  const prefix = draftsDir(section) + '/';
+  return files.filter((file) => file.path.startsWith(prefix) && isDraftEditPath(file.path));
 }
 
 async function readFile(env, path) {
   const response = await github(env, '/contents/' + encodePath(path) + '?ref=' + BRANCH);
   if (response.status === 404) return null;
   if (!response.ok) {
-    throw new HttpError(502, 'Could not read the blog post from GitHub');
+    throw new HttpError(502, 'Could not read the file from GitHub');
   }
   const file = await response.json();
+  if (Array.isArray(file)) return null;
   return { path: file.path, sha: file.sha, content: base64ToUtf8(file.content || '') };
 }
 
@@ -143,34 +181,6 @@ function slugFromPath(path) {
   return dated ? dated[1] : base;
 }
 
-function frontmatterSlug(content, path) {
-  const { frontmatter } = splitFrontmatter(content);
-  const line = frontmatter.split(/\r?\n/).find((entry) => /^slug\s*:/.test(entry));
-  const slug = line ? unquote(line.replace(/^slug\s*:/, '')) : '';
-  return slug || slugFromPath(path);
-}
-
-function frontmatterValue(frontmatter, key) {
-  const line = frontmatter.split(/\r?\n/).find((entry) => new RegExp('^' + key + '\\s*:').test(entry));
-  return line ? unquote(line.replace(new RegExp('^' + key + '\\s*:'), '')) : '';
-}
-
-function isDraftContent(content) {
-  const { frontmatter } = splitFrontmatter(content);
-  return frontmatterValue(frontmatter, 'draft').toLowerCase() === 'true';
-}
-
-function frontmatterTags(frontmatter) {
-  const block = frontmatterBlocks(frontmatter).find((entry) => entry.key === 'tags');
-  if (!block) return [];
-  const inline = block.lines[0].replace(/^tags\s*:/, '').trim();
-  if (inline.startsWith('[')) {
-    return inline.slice(1, -1).split(',').map(unquote).filter(Boolean);
-  }
-  if (inline) return inline.split(',').map(unquote).filter(Boolean);
-  return block.lines.slice(1).map((line) => line.replace(/^\s*-\s*/, '')).map(unquote).filter(Boolean);
-}
-
 function frontmatterBlocks(frontmatter) {
   const blocks = [];
   for (const line of frontmatter.split(/\r?\n/)) {
@@ -184,6 +194,55 @@ function frontmatterBlocks(frontmatter) {
   return blocks;
 }
 
+function blockValue(block) {
+  return unquote(block.lines[0].replace(/^[A-Za-z0-9_-]+\s*:/, ''));
+}
+
+function frontmatterValue(frontmatter, key) {
+  const block = frontmatterBlocks(frontmatter).find((entry) => entry.key === key);
+  return block ? blockValue(block) : '';
+}
+
+function listFromBlock(block) {
+  const inline = block.lines[0].replace(/^[A-Za-z0-9_-]+\s*:/, '').trim();
+  if (inline.startsWith('[')) {
+    return inline.slice(1, -1).split(',').map(unquote).filter(Boolean);
+  }
+  if (inline) return inline.split(',').map(unquote).filter(Boolean);
+  return block.lines.slice(1).map((line) => line.replace(/^\s*-\s*/, '')).map(unquote).filter(Boolean);
+}
+
+function frontmatterList(frontmatter, key) {
+  const block = frontmatterBlocks(frontmatter).find((entry) => entry.key === key);
+  return block ? listFromBlock(block) : [];
+}
+
+function frontmatterSlug(content, path) {
+  const { frontmatter } = splitFrontmatter(content);
+  return frontmatterValue(frontmatter, 'slug') || slugFromPath(path);
+}
+
+function isDraftContent(content) {
+  const { frontmatter } = splitFrontmatter(content);
+  return frontmatterValue(frontmatter, 'draft').toLowerCase() === 'true';
+}
+
+function parseSources(frontmatter) {
+  const block = frontmatterBlocks(frontmatter).find((entry) => entry.key === 'sources');
+  if (!block) return [];
+  const sources = [];
+  for (const line of block.lines.slice(1)) {
+    const item = line.match(/^\s*-\s*(.*)$/);
+    if (item) {
+      sources.push({});
+      if (!item[1].trim()) continue;
+    }
+    const pair = line.replace(/^\s*-\s*/, '').match(/^\s*([A-Za-z0-9_-]+)\s*:\s*(.*)$/);
+    if (pair && sources.length > 0) sources[sources.length - 1][pair[1]] = unquote(pair[2]);
+  }
+  return sources;
+}
+
 function yamlString(value) {
   return '"' + String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"';
 }
@@ -193,44 +252,25 @@ function displayDate(isoDate) {
   return MONTHS[month - 1] + ' ' + day + ', ' + year;
 }
 
+function isoFromDisplay(value) {
+  const text = String(value || '').trim();
+  if (DATE_RE.test(text)) return text;
+  const match = text.match(/^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/);
+  if (!match) return '';
+  const month = MONTHS.findIndex((name) => name.toLowerCase() === match[1].toLowerCase()) + 1;
+  if (!month) return '';
+  return match[3] + '-' + String(month).padStart(2, '0') + '-' + String(Number(match[2])).padStart(2, '0');
+}
+
+function dateFromPath(path) {
+  const match = path.split('/').pop().match(/^(\d{4}-\d{2}-\d{2})-/);
+  return match ? match[1] : '';
+}
+
 function readTime(body, format) {
   const text = format === 'html' ? body.replace(/<[^>]+>/g, ' ') : body;
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200)) + ' min read';
-}
-
-function buildFrontmatter(existing, fields) {
-  const blocks = existing ? frontmatterBlocks(existing) : [];
-  const hadDisplayDate = blocks.some((block) => block.key === 'display_date');
-  const kept = blocks.filter((block) => !MANAGED_KEYS.has(block.key) && block.key !== '');
-  const keptReadTime = blocks.find((block) => block.key === 'read_time');
-  const lines = [
-    'title: ' + yamlString(fields.title),
-    'slug: ' + yamlString(fields.slug),
-    'date: ' + fields.date,
-  ];
-  if (!existing || hadDisplayDate) {
-    lines.push('display_date: ' + yamlString(displayDate(fields.date)));
-  }
-  if (!existing) {
-    lines.push('author: "Numan Syed"');
-  }
-  if (keptReadTime) {
-    lines.push(...keptReadTime.lines);
-  } else {
-    lines.push('read_time: ' + yamlString(readTime(fields.body, fields.format)));
-  }
-  lines.push('excerpt: ' + yamlString(fields.excerpt));
-  if (fields.tags.length > 0) {
-    lines.push('tags:');
-    for (const tag of fields.tags) lines.push('  - ' + yamlString(tag));
-  } else {
-    lines.push('tags: []');
-  }
-  for (const block of kept) lines.push(...block.lines);
-  if (fields.format === 'html') lines.push('format: html');
-  if (fields.draft) lines.push('draft: true');
-  return '---\n' + lines.join('\n') + '\n---\n';
 }
 
 function trimBlankLines(text) {
@@ -257,7 +297,149 @@ function optionalSha(value) {
   return sha;
 }
 
+function normalizeSection(value, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  const section = String(value).trim();
+  if (!SECTIONS.includes(section)) {
+    throw new HttpError(400, 'Section must be one of ' + SECTIONS.join(', '));
+  }
+  return section;
+}
+
+function tagLines(tags) {
+  if (tags.length === 0) return ['tags: []'];
+  return ['tags:', ...tags.map((tag) => '  - ' + yamlString(tag))];
+}
+
+function sourceLines(existingSources, fields) {
+  const sources = existingSources.map((source) => ({ ...source }));
+  if (fields.source || fields.sourceUrl) {
+    const first = sources[0] || {};
+    if (fields.source) first.newsletter = fields.source;
+    else delete first.newsletter;
+    if (fields.sourceUrl) first.url = fields.sourceUrl;
+    else delete first.url;
+    sources[0] = first;
+  } else if (sources.length > 0) {
+    delete sources[0].newsletter;
+    delete sources[0].url;
+    if (Object.keys(sources[0]).length === 0) sources.shift();
+  }
+  const kept = sources.filter((source) => Object.keys(source).length > 0);
+  if (kept.length === 0) return [];
+  const lines = ['sources:'];
+  for (const source of kept) {
+    const entries = Object.entries(source);
+    entries.forEach(([key, value], index) => {
+      lines.push((index === 0 ? '  - ' : '    ') + key + ': ' + yamlString(value));
+    });
+  }
+  return lines;
+}
+
+function sectionLines(section, existing, fields, blocks) {
+  const lines = [];
+  const had = (key) => blocks.some((block) => block.key === key);
+  const display = displayDate(fields.date);
+  if (section === 'garden') {
+    lines.push('status: ' + yamlString(fields.stage || 'seedling'));
+    lines.push('created: ' + yamlString(display));
+    const previous = existing ? frontmatterValue(existing, 'last_updated') : '';
+    const createdBefore = existing ? frontmatterValue(existing, 'created') : '';
+    const dateChanged = !existing || isoFromDisplay(createdBefore) !== fields.date;
+    lines.push('last_updated: ' + yamlString(dateChanged || !previous ? display : previous));
+    lines.push('excerpt: ' + yamlString(fields.excerpt));
+    lines.push(...tagLines(fields.tags));
+    return lines;
+  }
+  lines.push('date: ' + fields.date);
+  if (section !== 'findings' && (!existing || had('display_date'))) {
+    lines.push('display_date: ' + yamlString(display));
+  }
+  if (section === 'blog') {
+    if (!existing) lines.push('author: "Numan Syed"');
+    const keptReadTime = blocks.find((block) => block.key === 'read_time');
+    if (keptReadTime && fields.readTime === blockValue(keptReadTime)) lines.push(...keptReadTime.lines);
+    else if (fields.readTime) lines.push('read_time: ' + yamlString(fields.readTime));
+    else lines.push('read_time: ' + yamlString(readTime(fields.body, fields.format)));
+    lines.push('excerpt: ' + yamlString(fields.excerpt));
+    lines.push(...tagLines(fields.tags));
+  } else if (section === 'findings') {
+    lines.push('niche: ' + yamlString(fields.niche || 'General'));
+    lines.push(...tagLines(fields.tags));
+    lines.push('excerpt: ' + yamlString(fields.excerpt));
+    lines.push(...sourceLines(existing ? parseSources(existing) : [], fields));
+  } else if (section === 'til') {
+    lines.push(...tagLines(fields.tags));
+  } else if (section === 'reviews') {
+    lines.push('category: ' + yamlString(fields.category));
+    lines.push('rating: ' + String(fields.rating));
+    lines.push('excerpt: ' + yamlString(fields.excerpt));
+  }
+  return lines;
+}
+
+function targetFieldLines(section, target, fields, lines) {
+  const present = (key) => lines.some((line) => line.startsWith(key + ':'));
+  const extra = [];
+  if (target === 'reviews') {
+    if (!present('category') && fields.category) extra.push('category: ' + yamlString(fields.category));
+    if (!present('rating')) extra.push('rating: ' + String(fields.rating));
+  }
+  if (target === 'garden' && !present('status') && fields.stage) {
+    extra.push('status: ' + yamlString(fields.stage));
+  }
+  if (target === 'findings') {
+    if (!present('niche') && fields.niche) extra.push('niche: ' + yamlString(fields.niche));
+    if (!present('sources') && (fields.source || fields.sourceUrl)) extra.push(...sourceLines([], fields));
+  }
+  if (section === 'til' && target !== 'til' && !present('excerpt') && fields.excerpt) {
+    extra.push('excerpt: ' + yamlString(fields.excerpt));
+  }
+  return extra;
+}
+
+function buildFrontmatter(section, existing, fields, options) {
+  const blocks = existing ? frontmatterBlocks(existing) : [];
+  const managed = new Set(MANAGED_KEYS[section]);
+  const sourcesManaged = section === 'findings';
+  const kept = blocks.filter((block) => block.key !== '' && !managed.has(block.key)
+    && !(sourcesManaged && block.key === 'sources'));
+  const lines = [
+    'title: ' + yamlString(fields.title),
+    'slug: ' + yamlString(fields.slug),
+  ];
+  const tilId = blocks.find((block) => block.key === 'id');
+  if (section === 'til' && tilId) {
+    lines.push(...tilId.lines);
+  }
+  lines.push(...sectionLines(section, existing, fields, blocks));
+  for (const block of kept) {
+    if (section === 'til' && block.key === 'id') continue;
+    lines.push(...block.lines);
+  }
+  if (fields.format === 'html') lines.push('format: html');
+  else if (fields.format === 'text') lines.push('format: text');
+  if (options.draft) lines.push('draft: true');
+  if (options.targetSection) {
+    lines.push('target_section: ' + yamlString(options.targetSection));
+    lines.push(...targetFieldLines(section, options.targetSection, fields, lines));
+  }
+  return '---\n' + lines.join('\n') + '\n---\n';
+}
+
+function fileContent(section, frontmatter, fields, options) {
+  return buildFrontmatter(section, frontmatter, fields, options) + '\n' + trimBlankLines(fields.body) + '\n';
+}
+
+function normalizeFormat(value, fallback) {
+  if (value === 'html' || value === 'text' || value === 'markdown') return value;
+  return fallback;
+}
+
 function validatePayload(payload) {
+  const section = normalizeSection(payload.section, 'blog');
+  const sourceSection = normalizeSection(payload.sourceSection, section);
   const slug = String(payload.slug ?? '').trim();
   const date = String(payload.date ?? '').trim();
   const title = String(payload.title ?? '').trim();
@@ -274,25 +456,41 @@ function validatePayload(payload) {
   if (!body.trim() || body.length > MAX_BODY_CHARS) {
     throw new HttpError(400, 'Body is required');
   }
-  const sha = payload.sha ? String(payload.sha) : '';
-  if (sha && !SHA_RE.test(sha)) {
-    throw new HttpError(400, 'Invalid file version');
-  }
+  const sha = optionalSha(payload.sha);
   const path = payload.path ? String(payload.path) : '';
-  if (path && (!PATH_RE.test(path) || path.includes('..'))) {
+  if (path && !pathAllowed(sourceSection, path) && !pathAllowed(section, path)) {
     throw new HttpError(400, 'Invalid file path');
   }
-  if (sha && !path) {
-    throw new HttpError(400, 'Editing a post requires its file path');
+  const stage = String(payload.stage ?? payload.status ?? '').trim().toLowerCase();
+  if (stage && !GARDEN_STATUSES.includes(stage)) {
+    throw new HttpError(400, 'Garden stage must be seedling, budding, or evergreen');
+  }
+  let rating = payload.rating === undefined || payload.rating === null || payload.rating === '' ? 0 : Number(payload.rating);
+  if (!Number.isFinite(rating) || rating < 0 || rating > 5) {
+    throw new HttpError(400, 'Rating must be a number from 0 to 5');
+  }
+  rating = Math.round(rating * 2) / 2;
+  const sourceUrl = String(payload.source_url ?? payload.sourceUrl ?? '').trim();
+  if (sourceUrl && !/^https?:\/\/[^\s]+$/.test(sourceUrl)) {
+    throw new HttpError(400, 'Source URL must start with http:// or https://');
   }
   return {
+    section,
+    sourceSection,
     slug,
     date,
     title,
     body: body.replace(/\r\n/g, '\n'),
     excerpt: String(payload.excerpt ?? '').trim(),
     tags: normalizeTags(payload.tags),
-    format: payload.format === 'html' ? 'html' : 'markdown',
+    format: normalizeFormat(payload.format, ''),
+    readTime: String(payload.readTime ?? payload.read_time ?? '').trim(),
+    stage,
+    niche: String(payload.niche ?? '').trim(),
+    category: String(payload.category ?? '').trim(),
+    rating,
+    source: String(payload.source ?? '').trim(),
+    sourceUrl,
     draft: payload.draft === true || payload.draft === 'true',
     sha,
     path,
@@ -301,10 +499,42 @@ function validatePayload(payload) {
   };
 }
 
-async function findBySlug(env, slug) {
-  const files = await listBlogFiles(env);
-  const direct = files.filter((file) => slugFromPath(file.path) === slug);
-  const rest = files.filter((file) => slugFromPath(file.path) !== slug);
+function describeFile(section, file) {
+  const { frontmatter, body } = splitFrontmatter(file.content);
+  const gardenDate = isoFromDisplay(frontmatterValue(frontmatter, 'created'));
+  const date = isoFromDisplay(frontmatterValue(frontmatter, 'date')) || gardenDate || dateFromPath(file.path);
+  const format = frontmatterValue(frontmatter, 'format');
+  const sources = section === 'findings' ? parseSources(frontmatter) : [];
+  const first = sources[0] || {};
+  const ratingText = frontmatterValue(frontmatter, 'rating');
+  return {
+    title: frontmatterValue(frontmatter, 'title'),
+    slug: frontmatterValue(frontmatter, 'slug') || slugFromPath(file.path),
+    date,
+    display_date: frontmatterValue(frontmatter, 'display_date')
+      || (section === 'garden' ? frontmatterValue(frontmatter, 'created') : '')
+      || (date ? displayDate(date) : ''),
+    excerpt: frontmatterValue(frontmatter, 'excerpt'),
+    tags: frontmatterList(frontmatter, 'tags'),
+    readTime: frontmatterValue(frontmatter, 'read_time'),
+    format: format === 'html' || format === 'text' ? format : 'markdown',
+    stage: frontmatterValue(frontmatter, 'status'),
+    niche: frontmatterValue(frontmatter, 'niche'),
+    category: frontmatterValue(frontmatter, 'category'),
+    rating: ratingText === '' ? null : Number(ratingText),
+    source: first.newsletter || first.subject || '',
+    source_url: first.url || '',
+    sources,
+    target_section: frontmatterValue(frontmatter, 'target_section'),
+    draft: isDraftContent(file.content),
+    body: trimBlankLines(body),
+  };
+}
+
+async function findBySlug(env, files, section, slug) {
+  const candidates = filesInSection(files, section);
+  const direct = candidates.filter((file) => slugFromPath(file.path) === slug);
+  const rest = candidates.filter((file) => slugFromPath(file.path) !== slug);
   for (const file of [...direct, ...rest]) {
     const loaded = await readFile(env, file.path);
     if (loaded && frontmatterSlug(loaded.content, loaded.path) === slug) {
@@ -314,46 +544,72 @@ async function findBySlug(env, slug) {
   return null;
 }
 
-function summarizeDraft(file) {
-  const { frontmatter } = splitFrontmatter(file.content);
-  const date = frontmatterValue(frontmatter, 'date');
-  return {
-    slug: frontmatterSlug(file.content, file.path),
-    title: frontmatterValue(frontmatter, 'title'),
-    date,
-    displayDate: frontmatterValue(frontmatter, 'display_date') || (DATE_RE.test(date) ? displayDate(date) : date),
-    excerpt: frontmatterValue(frontmatter, 'excerpt'),
-    tags: frontmatterTags(frontmatter),
+async function loadState(env, sourceSection, section, slug) {
+  const files = await listMarkdownFiles(env);
+  const [main, draftEdit] = await Promise.all([
+    findBySlug(env, files, sourceSection, slug),
+    readFile(env, draftEditPath(sourceSection, slug)),
+  ]);
+  const mainIsDraft = Boolean(main) && isDraftContent(main.content);
+  const state = {
+    files,
+    main,
+    draftEdit,
+    mainIsDraft,
+    live: main && !mainIsDraft ? main : null,
+    targetMain: null,
+    targetDraftEdit: null,
+  };
+  if (section !== sourceSection) {
+    [state.targetMain, state.targetDraftEdit] = await Promise.all([
+      findBySlug(env, files, section, slug),
+      readFile(env, draftEditPath(section, slug)),
+    ]);
+  }
+  return state;
+}
+
+function summarizeDraft(section, file, kind) {
+  const info = describeFile(section, file);
+  const summary = {
+    section,
+    slug: info.slug,
+    title: info.title,
+    date: info.date,
+    displayDate: info.display_date,
+    excerpt: info.excerpt,
+    tags: info.tags,
     path: file.path,
     sha: file.sha,
-    kind: file.kind,
+    kind,
+    isDraftEdit: kind === 'edit',
   };
+  if (kind === 'edit' && info.target_section && info.target_section !== section && SECTIONS.includes(info.target_section)) {
+    summary.targetSection = info.target_section;
+  }
+  return summary;
 }
 
 async function listDrafts(env) {
-  const [files, editFiles] = await Promise.all([listBlogFiles(env), listDraftEditFiles(env)]);
-  const [loaded, loadedEdits] = await Promise.all([
-    Promise.all(files.map((file) => readFile(env, file.path))),
-    Promise.all(editFiles.map((file) => readFile(env, file.path))),
-  ]);
-  const drafts = [
-    ...loaded.filter((file) => file && isDraftContent(file.content)).map((file) => summarizeDraft({ ...file, kind: 'draft' })),
-    ...loadedEdits.filter(Boolean).map((file) => summarizeDraft({ ...file, kind: 'edit' })),
-  ];
+  const files = await listMarkdownFiles(env);
+  const drafts = [];
+  for (const section of SECTIONS) {
+    const [loaded, loadedEdits] = await Promise.all([
+      Promise.all(filesInSection(files, section).map((file) => readFile(env, file.path))),
+      Promise.all(draftEditsInSection(files, section).map((file) => readFile(env, file.path))),
+    ]);
+    for (const file of loaded) {
+      if (file && isDraftContent(file.content)) drafts.push(summarizeDraft(section, file, 'draft'));
+    }
+    for (const file of loadedEdits) {
+      if (file) drafts.push(summarizeDraft(section, file, 'edit'));
+    }
+  }
   drafts.sort((a, b) => {
-    if (a.date === b.date) return a.slug.localeCompare(b.slug);
+    if (a.date === b.date) return (a.section + a.slug).localeCompare(b.section + b.slug);
     return a.date < b.date ? 1 : -1;
   });
   return json({ drafts });
-}
-
-async function loadSlugState(env, slug) {
-  const [main, draftEdit] = await Promise.all([
-    findBySlug(env, slug),
-    readFile(env, draftEditPath(slug)),
-  ]);
-  const mainIsDraft = Boolean(main) && isDraftContent(main.content);
-  return { main, draftEdit, mainIsDraft, live: main && !mainIsDraft ? main : null };
 }
 
 async function handleGet(request, env) {
@@ -361,21 +617,28 @@ async function handleGet(request, env) {
   if (params.get('drafts') === '1') {
     return listDrafts(env);
   }
+  const section = normalizeSection(params.get('section'), 'blog');
   const slug = params.get('slug') || '';
   if (!SLUG_RE.test(slug)) {
     throw new HttpError(400, 'Slug must use lowercase letters, numbers, and single hyphens');
   }
-  const state = await loadSlugState(env, slug);
+  const state = await loadState(env, section, section, slug);
   const source = state.draftEdit || state.main;
   if (!source) {
-    throw new HttpError(404, 'No blog post found for this slug');
+    throw new HttpError(404, 'No post found for this slug in ' + SECTION_LABELS[section]);
   }
+  const info = describeFile(section, source);
+  const target = info.target_section && SECTIONS.includes(info.target_section) ? info.target_section : '';
   return json({
+    ...info,
+    section,
+    target_section: state.draftEdit ? target : '',
     path: source.path,
     sha: source.sha,
     content: source.content,
     draft: state.draftEdit ? true : state.mainIsDraft,
     hasLiveVersion: Boolean(state.live),
+    hasLivePost: Boolean(state.live),
     hasDraftEdit: Boolean(state.draftEdit),
     livePath: state.main ? state.main.path : '',
     liveSha: state.main ? state.main.sha : '',
@@ -410,43 +673,76 @@ async function deleteFile(env, path, sha, message) {
   });
   if (response.status === 404) return '';
   if (response.status === 409) {
-    throw new HttpError(409, 'The draft edit changed on GitHub. Reload and try again.');
+    throw new HttpError(409, 'The post changed on GitHub. Reload and try again.');
   }
   if (!response.ok) {
-    throw new HttpError(502, 'The post was published, but the draft edit could not be removed');
+    throw new HttpError(502, 'The post was saved, but an old copy could not be removed');
   }
   const result = await response.json();
   return result.commit?.html_url || '';
-}
-
-function fileContent(frontmatter, fields, draft) {
-  return buildFrontmatter(frontmatter, { ...fields, draft }) + '\n' + trimBlankLines(fields.body) + '\n';
 }
 
 function stateResponse(fields, state, extra, status) {
   return json({ ok: true, slug: fields.slug, ...state, ...extra }, status);
 }
 
+function baseFormat(file, fallback) {
+  if (!file) return fallback;
+  const { frontmatter } = splitFrontmatter(file.content);
+  const format = frontmatterValue(frontmatter, 'format');
+  return format === 'html' || format === 'text' ? format : 'markdown';
+}
+
+function defaultFormat(section) {
+  return section === 'til' ? 'text' : 'markdown';
+}
+
+function fieldsForWrite(fields, section, base, sameSection) {
+  const next = { ...fields };
+  if (!next.format) next.format = sameSection ? baseFormat(base, defaultFormat(section)) : defaultFormat(section);
+  if (section === 'garden' && !next.stage) {
+    const previous = base && sameSection ? frontmatterValue(splitFrontmatter(base.content).frontmatter, 'status') : '';
+    next.stage = GARDEN_STATUSES.includes(previous) ? previous : 'seedling';
+  }
+  if (section === 'blog' && !next.readTime && base && sameSection) {
+    next.readTime = frontmatterValue(splitFrontmatter(base.content).frontmatter, 'read_time');
+  }
+  if (section === 'findings' && !next.niche && base && sameSection) {
+    next.niche = frontmatterValue(splitFrontmatter(base.content).frontmatter, 'niche');
+  }
+  return next;
+}
+
+function checkStale(expected, actual, message) {
+  if (expected && expected !== actual) {
+    throw new HttpError(409, message);
+  }
+}
+
 async function saveDraftEdit(env, fields, state) {
-  const path = draftEditPath(fields.slug);
+  const path = draftEditPath(fields.sourceSection, fields.slug);
   const existing = state.draftEdit;
-  if (existing && fields.draftSha && fields.draftSha !== existing.sha) {
-    throw new HttpError(409, 'The draft edit changed on GitHub. Reload and try again.');
-  }
-  if (fields.liveSha && fields.liveSha !== state.live.sha) {
-    throw new HttpError(409, 'The live post changed on GitHub. Reload and try again.');
-  }
+  if (existing) checkStale(fields.draftSha, existing.sha, 'The draft edit changed on GitHub. Reload and try again.');
+  checkStale(fields.liveSha, state.live.sha, 'The live post changed on GitHub. Reload and try again.');
   const base = existing || state.live;
+  const sameSection = fields.section === fields.sourceSection;
+  const writeFields = fieldsForWrite(fields, fields.sourceSection, base, true);
+  if (!sameSection && fields.section !== fields.sourceSection) {
+    writeFields.format = baseFormat(base, defaultFormat(fields.sourceSection));
+  }
   const { frontmatter } = splitFrontmatter(base.content);
-  const format = frontmatterValue(frontmatter, 'format') === 'html' ? 'html' : fields.format;
-  const content = fileContent(frontmatter, { ...fields, format }, false);
-  const message = (existing ? 'Update' : 'Save') + ' draft edit: ' + fields.title;
+  const targetSection = sameSection ? '' : fields.section;
+  const content = fileContent(fields.sourceSection, frontmatter, writeFields, { draft: false, targetSection });
+  const message = (existing ? 'Update' : 'Save') + ' draft edit (' + SECTION_LABELS[fields.sourceSection] + '): ' + fields.title;
   const written = await putFile(env, path, content, message, existing ? existing.sha : '');
   return stateResponse(fields, {
+    section: fields.sourceSection,
+    target_section: targetSection,
     path,
     sha: written.sha,
     draft: true,
     hasLiveVersion: true,
+    hasLivePost: true,
     hasDraftEdit: true,
     livePath: state.live.path,
     liveSha: state.live.sha,
@@ -455,85 +751,133 @@ async function saveDraftEdit(env, fields, state) {
   }, { commitUrl: written.commitUrl, kind: 'edit' }, existing ? 200 : 201);
 }
 
+function ensureTargetFree(fields, state) {
+  if (fields.section === fields.sourceSection) return;
+  if (state.targetMain) {
+    throw new HttpError(409, 'A post with this slug already exists in ' + SECTION_LABELS[fields.section]);
+  }
+}
+
 async function saveMainFile(env, fields, state) {
   const editing = Boolean(state.main);
+  const moving = fields.section !== fields.sourceSection;
   if (editing && !fields.sha && !fields.liveSha) {
     throw new HttpError(409, 'A post with this slug already exists');
   }
   if (editing) {
-    const expected = fields.liveSha || fields.sha;
-    if (expected && expected !== state.main.sha) {
-      throw new HttpError(409, 'The post changed on GitHub. Reload and try again.');
-    }
-    if (fields.sha && fields.path && fields.path !== state.main.path && fields.path !== draftEditPath(fields.slug)) {
+    checkStale(fields.liveSha || fields.sha, state.main.sha, 'The post changed on GitHub. Reload and try again.');
+    if (fields.sha && fields.path && fields.path !== state.main.path
+      && fields.path !== draftEditPath(fields.sourceSection, fields.slug)) {
       throw new HttpError(409, 'The post file does not match this slug');
     }
-  } else {
-    const newPath = CONTENT_DIR + '/' + fields.date + '-' + fields.slug + '.md';
+  }
+  if (!editing && !moving) {
+    const newPath = newFilePath(fields.section, fields.date, fields.slug);
     if (await readFile(env, newPath)) {
       throw new HttpError(409, 'A post with this slug already exists');
     }
   }
-  const path = editing ? state.main.path : CONTENT_DIR + '/' + fields.date + '-' + fields.slug + '.md';
-  const frontmatter = editing ? splitFrontmatter(state.main.content).frontmatter : '';
-  const format = editing ? fields.format : 'markdown';
-  const content = fileContent(frontmatter, { ...fields, format }, fields.draft);
+  if (moving && !editing) ensureTargetFree(fields, state);
+  if (moving && editing) ensureTargetFree(fields, state);
+
+  const path = moving || !editing
+    ? newFilePath(fields.section, fields.date, fields.slug)
+    : state.main.path;
+  if ((moving || !editing) && path !== (state.main && state.main.path) && await readFile(env, path)) {
+    throw new HttpError(409, 'A post with this slug already exists in ' + SECTION_LABELS[fields.section]);
+  }
+  const base = state.main;
+  const frontmatter = base && !moving ? splitFrontmatter(base.content).frontmatter : (base ? splitFrontmatter(base.content).frontmatter : '');
+  const writeFields = fieldsForWrite(fields, fields.section, base, !moving);
+  if (moving && base) {
+    const sourceFormat = baseFormat(base, defaultFormat(fields.sourceSection));
+    if (!fields.format || fields.format === sourceFormat) writeFields.format = sourceFormat === 'text' && fields.section !== 'til' ? 'markdown' : sourceFormat;
+    if (sourceFormat === 'html' && fields.section === 'til') writeFields.format = 'html';
+  }
+  const content = fileContent(fields.section, moving ? '' : frontmatter, writeFields, { draft: fields.draft, targetSection: '' });
+  const label = SECTION_LABELS[fields.section];
   let message;
   if (fields.draft) {
-    message = (editing ? 'Update' : 'Save') + ' blog draft: ' + fields.title;
+    message = (editing && !moving ? 'Update' : 'Save') + ' ' + label + ' draft: ' + fields.title;
+  } else if (moving && editing) {
+    message = 'Move ' + SECTION_LABELS[fields.sourceSection] + ' post to ' + label + ': ' + fields.title;
   } else if (editing && state.mainIsDraft) {
-    message = 'Publish blog post: ' + fields.title;
+    message = 'Publish ' + label + ' post: ' + fields.title;
   } else {
-    message = (editing ? 'Update' : 'Add') + ' blog post: ' + fields.title;
+    message = (editing ? 'Update' : 'Add') + ' ' + label + ' post: ' + fields.title;
   }
-  const written = await putFile(env, path, content, message, editing ? state.main.sha : '');
+  const written = await putFile(env, path, content, message, !moving && editing ? state.main.sha : '');
+  const cleanup = [];
+  if (moving && editing) {
+    cleanup.push(await deleteFile(env, state.main.path, state.main.sha, 'Remove moved ' + SECTION_LABELS[fields.sourceSection] + ' post: ' + fields.title));
+  }
+  if (moving && state.draftEdit && !fields.draft) {
+    cleanup.push(await deleteFile(env, state.draftEdit.path, state.draftEdit.sha, 'Remove draft edit: ' + fields.title));
+  }
   return stateResponse(fields, {
+    section: fields.section,
+    sourceSection: fields.sourceSection,
     path,
     sha: written.sha,
     draft: fields.draft,
     hasLiveVersion: !fields.draft,
+    hasLivePost: !fields.draft,
     hasDraftEdit: false,
     livePath: path,
     liveSha: written.sha,
     draftPath: '',
     draftSha: '',
-  }, { commitUrl: written.commitUrl, kind: fields.draft ? 'draft' : 'live' }, editing ? 200 : 201);
+  }, { commitUrl: written.commitUrl, cleanupCommitUrls: cleanup.filter(Boolean), kind: fields.draft ? 'draft' : 'live' }, editing ? 200 : 201);
 }
 
 async function publishDraftEdit(env, fields, state) {
   const target = state.main;
+  const moving = fields.section !== fields.sourceSection;
   if (target) {
     const expected = fields.liveSha || (fields.path === target.path ? fields.sha : '');
-    if (expected && expected !== target.sha) {
-      throw new HttpError(409, 'The live post changed on GitHub. Reload and try again.');
-    }
+    checkStale(expected, target.sha, 'The live post changed on GitHub. Reload and try again.');
   }
-  if (fields.draftSha && fields.draftSha !== state.draftEdit.sha) {
-    throw new HttpError(409, 'The draft edit changed on GitHub. Reload and try again.');
+  checkStale(fields.draftSha, state.draftEdit.sha, 'The draft edit changed on GitHub. Reload and try again.');
+  if (moving && state.targetMain) {
+    throw new HttpError(409, 'A post with this slug already exists in ' + SECTION_LABELS[fields.section]);
   }
-  const path = target ? target.path : CONTENT_DIR + '/' + fields.date + '-' + fields.slug + '.md';
-  const base = target || state.draftEdit;
+  const path = moving || !target
+    ? newFilePath(fields.section, fields.date, fields.slug)
+    : target.path;
+  if ((moving || !target) && await readFile(env, path)) {
+    throw new HttpError(409, 'A post with this slug already exists in ' + SECTION_LABELS[fields.section]);
+  }
+  const base = moving ? state.draftEdit : (target || state.draftEdit);
   const { frontmatter } = splitFrontmatter(base.content);
-  const content = fileContent(frontmatter, fields, false);
-  const message = (target ? 'Update' : 'Add') + ' blog post: ' + fields.title;
-  const written = await putFile(env, path, content, message, target ? target.sha : '');
-  const cleanupUrl = await deleteFile(
-    env,
-    state.draftEdit.path,
-    state.draftEdit.sha,
-    'Remove published draft edit: ' + fields.title,
-  );
+  const writeFields = fieldsForWrite(fields, fields.section, base, !moving);
+  const content = fileContent(fields.section, moving ? '' : frontmatter, writeFields, { draft: false, targetSection: '' });
+  const label = SECTION_LABELS[fields.section];
+  const message = moving
+    ? 'Move ' + SECTION_LABELS[fields.sourceSection] + ' post to ' + label + ': ' + fields.title
+    : (target ? 'Update' : 'Add') + ' ' + label + ' post: ' + fields.title;
+  const written = await putFile(env, path, content, message, !moving && target ? target.sha : '');
+  const cleanup = [];
+  if (moving && target && target.path !== path) {
+    cleanup.push(await deleteFile(env, target.path, target.sha, 'Remove moved ' + SECTION_LABELS[fields.sourceSection] + ' post: ' + fields.title));
+  }
+  cleanup.push(await deleteFile(env, state.draftEdit.path, state.draftEdit.sha, 'Remove published draft edit: ' + fields.title));
+  if (moving && state.targetDraftEdit) {
+    cleanup.push(await deleteFile(env, state.targetDraftEdit.path, state.targetDraftEdit.sha, 'Remove draft edit: ' + fields.title));
+  }
   return stateResponse(fields, {
+    section: fields.section,
+    sourceSection: fields.sourceSection,
     path,
     sha: written.sha,
     draft: false,
     hasLiveVersion: true,
+    hasLivePost: true,
     hasDraftEdit: false,
     livePath: path,
     liveSha: written.sha,
     draftPath: '',
     draftSha: '',
-  }, { commitUrl: written.commitUrl, cleanupCommitUrl: cleanupUrl, kind: 'live' }, 200);
+  }, { commitUrl: written.commitUrl, cleanupCommitUrls: cleanup.filter(Boolean), kind: 'live' }, 200);
 }
 
 async function handlePost(request, env) {
@@ -544,7 +888,7 @@ async function handlePost(request, env) {
     throw new HttpError(400, 'Request body must be JSON');
   }
   const fields = validatePayload(payload || {});
-  const state = await loadSlugState(env, fields.slug);
+  const state = await loadState(env, fields.sourceSection, fields.section, fields.slug);
 
   if (fields.draft && state.live) {
     return saveDraftEdit(env, fields, state);

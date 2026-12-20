@@ -169,3 +169,16 @@
     font-size: var(--text-lg);
   }
 }
+
+.editLink {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-sm);
+  transition: color var(--transition-fast);
+}
+
+.editLink:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}

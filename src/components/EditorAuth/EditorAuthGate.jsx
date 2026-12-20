@@ -10,7 +10,7 @@ export const SignOutButton = ({ onSignOut }) => (
 
 const EditorAuthGate = ({ auth, title }) => {
   const location = useLocation();
-  const returnTo = location.pathname;
+  const returnTo = location.pathname + location.search;
 
   return (
     <div className={styles.gatePage}>

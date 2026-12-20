@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { authMessage } from '../EditorPage/EditorPage';
+import { authMessage, sectionLabel } from '../EditorPage/EditorPage';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import styles from './DraftsPage.module.css';
+
+const editPath = (draft) => '/edit/' + (draft.section || 'blog') + '/' + draft.slug;
 
 const DraftsList = ({ signOut, markSignedOut, markUnconfigured }) => {
   const [drafts, setDrafts] = useState([]);
@@ -64,14 +66,17 @@ const DraftsList = ({ signOut, markSignedOut, markUnconfigured }) => {
               <li key={draft.path} className={styles.item}>
                 <div className={styles.itemBody}>
                   <div className={styles.itemHeading}>
-                    <Link to={'/edit/' + draft.slug} className={styles.itemTitle}>{draft.title || draft.slug}</Link>
+                    <Link to={editPath(draft)} className={styles.itemTitle}>{draft.title || draft.slug}</Link>
+                    <span className={styles.badgeSection}>{sectionLabel(draft.section || 'blog')}</span>
+                    {draft.targetSection && draft.targetSection !== draft.section && (
+                      <span className={styles.badgeSection}>&rarr; {sectionLabel(draft.targetSection)}</span>
+                    )}
                     <span className={draft.kind === 'edit' ? styles.badgeEdit : styles.badge}>
-                      {draft.kind === 'edit' ? 'Draft edit' : 'Draft'}
+                      {draft.kind === 'edit' ? 'Draft edit (live post unchanged)' : 'Draft'}
                     </span>
                   </div>
                   <p className={styles.itemMeta}>
                     {draft.displayDate || draft.date}
-                    {draft.kind === 'edit' && ' · Live post unchanged'}
                   </p>
                   {draft.excerpt && <p className={styles.itemExcerpt}>{draft.excerpt}</p>}
                   {draft.tags && draft.tags.length > 0 && (
@@ -82,7 +87,7 @@ const DraftsList = ({ signOut, markSignedOut, markUnconfigured }) => {
                     </div>
                   )}
                 </div>
-                <Link to={'/edit/' + draft.slug} className={styles.editButton}>Edit</Link>
+                <Link to={editPath(draft)} className={styles.editButton}>Edit</Link>
               </li>
             ))}
           </ul>

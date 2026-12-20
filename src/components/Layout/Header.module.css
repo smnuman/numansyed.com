@@ -113,8 +113,10 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: var(--color-text-secondary);
+  border: none;
   background: transparent;
+  cursor: pointer;
+  color: var(--color-text-secondary);
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -190,6 +192,9 @@
   height: 36px;
   margin-left: auto;
   border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
   color: var(--color-text-secondary);
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
@@ -200,6 +205,10 @@
   background-color: var(--color-bg-hover);
 }
 
+.writeButtonMobile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
 
 .writeMenu {
   position: relative;

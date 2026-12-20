@@ -1,36 +1,36 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { stories, storyNiches, formatStoryDate } from '../../data/stories';
-import styles from './StoriesPage.module.css';
+import { findings, findingNiches, formatFindingDate } from '../../data/findings';
+import styles from './FindingsPage.module.css';
 
-const StoriesPage = () => {
+const FindingsPage = () => {
   const [searchParams] = useSearchParams();
   const niche = searchParams.get('niche');
 
-  const filteredStories = niche
-    ? stories.filter((story) => story.niche === niche)
-    : stories;
+  const filteredFindings = niche
+    ? findings.filter((finding) => finding.niche === niche)
+    : findings;
 
   return (
     <div className={styles.storiesPage}>
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>
-          {niche ? `${niche} Stories` : 'Stories'}
+          {niche ? `${niche} Findings` : 'Findings'}
         </h1>
         <p className={styles.pageSubtitle}>
-          Newsletter digests, written as short stories worth keeping.
+          Newsletter digests, written as short notes worth keeping.
         </p>
         {niche && (
-          <Link to="/stories" className={styles.clearFilter}>
-            View all stories
+          <Link to="/findings" className={styles.clearFilter}>
+            View all findings
           </Link>
         )}
       </header>
 
-      {storyNiches.length > 0 && (
+      {findingNiches.length > 0 && (
         <div className={styles.nicheFilters}>
           <Link
-            to="/stories"
+            to="/findings"
             className={styles.nicheLink}
             style={!niche ? {
               color: 'var(--color-accent)',
@@ -39,10 +39,10 @@ const StoriesPage = () => {
           >
             All
           </Link>
-          {storyNiches.map((item) => (
+          {findingNiches.map((item) => (
             <Link
               key={item}
-              to={`/stories?niche=${encodeURIComponent(item)}`}
+              to={`/findings?niche=${encodeURIComponent(item)}`}
               className={styles.nicheLink}
               style={niche === item ? {
                 color: 'var(--color-accent)',
@@ -55,38 +55,38 @@ const StoriesPage = () => {
         </div>
       )}
 
-      {filteredStories.length > 0 ? (
+      {filteredFindings.length > 0 ? (
         <div className={styles.storyList}>
-          {filteredStories.map((story) => (
-            <article key={story.slug} className={styles.storyItem}>
+          {filteredFindings.map((finding) => (
+            <article key={finding.slug} className={styles.storyItem}>
               <div className={styles.storyMeta}>
-                <span className={styles.storyDate}>{formatStoryDate(story.date)}</span>
+                <span className={styles.storyDate}>{formatFindingDate(finding.date)}</span>
                 <span className={styles.metaDot}>·</span>
                 <Link
-                  to={`/stories?niche=${encodeURIComponent(story.niche)}`}
+                  to={`/findings?niche=${encodeURIComponent(finding.niche)}`}
                   className={styles.storyNiche}
                 >
-                  {story.niche}
+                  {finding.niche}
                 </Link>
               </div>
 
-              <Link to={`/stories/${story.slug}`} className={styles.storyTitleLink}>
-                <h2 className={styles.storyTitle}>{story.title}</h2>
+              <Link to={`/findings/${finding.slug}`} className={styles.storyTitleLink}>
+                <h2 className={styles.storyTitle}>{finding.title}</h2>
               </Link>
 
-              {story.excerpt && (
-                <p className={styles.storyExcerpt}>{story.excerpt}</p>
+              {finding.excerpt && (
+                <p className={styles.storyExcerpt}>{finding.excerpt}</p>
               )}
 
               <div className={styles.storyFooter}>
-                {story.tags?.length > 0 && (
+                {finding.tags?.length > 0 && (
                   <div className={styles.tags}>
-                    {story.tags.map((tag) => (
+                    {finding.tags.map((tag) => (
                       <span key={tag} className={styles.tag}>{tag}</span>
                     ))}
                   </div>
                 )}
-                <Link to={`/stories/${story.slug}`} className={styles.readMoreLink}>
+                <Link to={`/findings/${finding.slug}`} className={styles.readMoreLink}>
                   Read more
                 </Link>
               </div>
@@ -96,12 +96,12 @@ const StoriesPage = () => {
       ) : (
         <p className={styles.noStories}>
           {niche
-            ? `No stories found in "${niche}".`
-            : 'No stories yet. Check back soon.'}
+            ? `No findings found in "${niche}".`
+            : 'No findings yet. Check back soon.'}
         </p>
       )}
     </div>
   );
 };
 
-export default StoriesPage;
+export default FindingsPage;

@@ -5,9 +5,9 @@ import matter from 'gray-matter';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CONTENT_DIR = path.join(ROOT, 'content', 'stories');
+const CONTENT_DIR = path.join(ROOT, 'content', 'findings');
 const OUTPUT_DIR = path.join(ROOT, 'src', 'generated');
-const OUTPUT_FILE = path.join(OUTPUT_DIR, 'stories.json');
+const OUTPUT_FILE = path.join(OUTPUT_DIR, 'findings.json');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SOURCE_FIELDS = ['newsletter', 'subject', 'gmail_message_id', 'gmail_thread_id', 'url'];
 
@@ -111,7 +111,7 @@ function relative(filePath) {
   return path.relative(ROOT, filePath);
 }
 
-function parseStory(filePath) {
+function parseFinding(filePath) {
   const raw = readFileSync(filePath, 'utf8');
   const { data, content } = matter(raw);
   const body = content.trim();
@@ -149,21 +149,21 @@ function parseStory(filePath) {
   };
 }
 
-export function buildStories() {
+export function buildFindings() {
   const files = walkMarkdownFiles(CONTENT_DIR).sort();
-  const stories = files.map(parseStory);
+  const findings = files.map(parseFinding);
 
   const seen = new Map();
-  for (const story of stories) {
-    if (seen.has(story.slug)) {
+  for (const finding of findings) {
+    if (seen.has(finding.slug)) {
       throw new Error(
-        `Duplicate story slug "${story.slug}" in ${seen.get(story.slug)} and ${story.sourcePath}`,
+        `Duplicate finding slug "${finding.slug}" in ${seen.get(finding.slug)} and ${finding.sourcePath}`,
       );
     }
-    seen.set(story.slug, story.sourcePath);
+    seen.set(finding.slug, finding.sourcePath);
   }
 
-  stories.sort((a, b) => {
+  findings.sort((a, b) => {
     if (a.date === b.date) return a.slug.localeCompare(b.slug);
     return a.date < b.date ? 1 : -1;
   });
@@ -171,11 +171,11 @@ export function buildStories() {
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(
     OUTPUT_FILE,
-    `${JSON.stringify({ stories }, null, 2)}\n`,
+    `${JSON.stringify({ findings }, null, 2)}\n`,
     'utf8',
   );
 
-  return stories;
+  return findings;
 }
 
 const isDirectRun = process.argv[1]
@@ -183,8 +183,8 @@ const isDirectRun = process.argv[1]
 
 if (isDirectRun) {
   try {
-    const stories = buildStories();
-    console.log(`Wrote ${stories.length} stor${stories.length === 1 ? 'y' : 'ies'} to ${relative(OUTPUT_FILE)}`);
+    const findings = buildFindings();
+    console.log(`Wrote ${findings.length} finding${findings.length === 1 ? '' : 's'} to ${relative(OUTPUT_FILE)}`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);

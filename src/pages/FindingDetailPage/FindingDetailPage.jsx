@@ -1,14 +1,14 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getStoryBySlug, formatStoryDate } from '../../data/stories';
-import styles from './StoryPage.module.css';
+import { getFindingBySlug, formatFindingDate } from '../../data/findings';
+import styles from './FindingDetailPage.module.css';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
-const StoryPage = () => {
+const FindingDetailPage = () => {
   const { slug } = useParams();
-  const story = getStoryBySlug(slug);
+  const finding = getFindingBySlug(slug);
 
-  if (!story) {
+  if (!finding) {
     return <NotFoundPage />;
   }
 
@@ -17,36 +17,36 @@ const StoryPage = () => {
       <article className={styles.storyContent}>
         <header className={styles.storyHeader}>
           <Link
-            to={`/stories?niche=${encodeURIComponent(story.niche)}`}
+            to={`/findings?niche=${encodeURIComponent(finding.niche)}`}
             className={styles.nicheBadge}
           >
-            {story.niche}
+            {finding.niche}
           </Link>
-          <h1 className={styles.storyTitle}>{story.title}</h1>
+          <h1 className={styles.storyTitle}>{finding.title}</h1>
           <div className={styles.metaLine}>
-            <span>{formatStoryDate(story.date)}</span>
+            <span>{formatFindingDate(finding.date)}</span>
           </div>
         </header>
 
         <div
           className={styles.storyBody}
-          dangerouslySetInnerHTML={{ __html: story.html }}
+          dangerouslySetInnerHTML={{ __html: finding.html }}
         />
 
         <footer className={styles.storyFooter}>
-          {story.tags?.length > 0 && (
+          {finding.tags?.length > 0 && (
             <div className={styles.tagsSection}>
-              {story.tags.map((tag) => (
+              {finding.tags.map((tag) => (
                 <span key={tag} className={styles.tag}>{tag}</span>
               ))}
             </div>
           )}
 
-          {story.sources?.length > 0 && (
+          {finding.sources?.length > 0 && (
             <div className={styles.sourcesSection}>
               <h2 className={styles.sourcesTitle}>Sources</h2>
               <ul className={styles.sourcesList}>
-                {story.sources.map((source, index) => {
+                {finding.sources.map((source, index) => {
                   const label = [source.newsletter, source.subject]
                     .filter(Boolean)
                     .join(' — ') || 'Source';
@@ -71,8 +71,8 @@ const StoryPage = () => {
             </div>
           )}
 
-          <Link to="/stories" className={styles.backLink}>
-            &larr; Back to Stories
+          <Link to="/findings" className={styles.backLink}>
+            &larr; Back to Findings
           </Link>
         </footer>
       </article>
@@ -80,4 +80,4 @@ const StoryPage = () => {
   );
 };
 
-export default StoryPage;
+export default FindingDetailPage;

@@ -162,12 +162,12 @@ const Header = ({ toggleTheme, currentTheme }) => {
               Blog
             </Link>
             <Link 
-              to="/stories" 
+              to="/findings" 
               className={styles.navLink} 
               onClick={closeMenu}
-              style={isActive('/stories') || location.pathname.startsWith('/stories/') ? { color: 'var(--color-text-primary)' } : {}}
+              style={isActive('/findings') || location.pathname.startsWith('/findings/') ? { color: 'var(--color-text-primary)' } : {}}
             >
-              Stories
+              Findings
             </Link>
             <Link 
               to="/garden" 

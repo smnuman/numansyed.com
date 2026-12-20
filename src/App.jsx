@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
 import HomePage from './pages/HomePage/HomePage';
@@ -7,8 +7,8 @@ import BlogPage from './pages/BlogPage/BlogPage';
 import BlogPostPage from './pages/BlogPostPage/BlogPostPage';
 import GardenPage from './pages/GardenPage/GardenPage';
 import GardenNotePage from './pages/GardenNotePage/GardenNotePage';
-import StoriesPage from './pages/StoriesPage/StoriesPage';
-import StoryPage from './pages/StoryPage/StoryPage';
+import FindingsPage from './pages/FindingsPage/FindingsPage';
+import FindingDetailPage from './pages/FindingDetailPage/FindingDetailPage';
 import TILPage from './pages/TILPage/TILPage';
 import ReviewsPage from './pages/ReviewsPage/ReviewsPage';
 import AboutPage from './pages/AboutPage/AboutPage';
@@ -46,8 +46,11 @@ function App() {
             <Route path="/drafts" element={<DraftsPage />} />
             <Route path="/garden" element={<GardenPage />} />
             <Route path="/garden/:slug" element={<GardenNotePage />} />
-            <Route path="/stories" element={<StoriesPage />} />
-            <Route path="/stories/:slug" element={<StoryPage />} />
+            <Route path="/findings" element={<FindingsPage />} />
+            <Route path="/findings/:slug" element={<FindingDetailPage />} />
+            <Route path="/stories" element={<Navigate to="/findings" replace />} />
+            <Route path="/stories/welcome-to-stories" element={<Navigate to="/findings/welcome-to-findings" replace />} />
+            <Route path="/stories/:slug" element={<Navigate to="/findings" replace />} />
             <Route path="/til" element={<TILPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/about" element={<AboutPage />} />

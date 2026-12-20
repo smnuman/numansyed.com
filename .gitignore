@@ -135,5 +135,5 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-# Generated stories index (built from content/stories on every install/dev/build)
+# Generated stories and blog indexes (built from content/findings and content/blog on every install/dev/build)
 src/generated/

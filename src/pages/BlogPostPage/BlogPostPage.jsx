@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { blogPosts } from '../../data/blogPosts';
 import styles from './BlogPostPage.module.css';
+import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const BlogPostPage = () => {
@@ -29,6 +30,8 @@ const BlogPostPage = () => {
                 <span className={styles.publishDate}>{post.date}</span>
                 <span className={styles.metaDot}>·</span>
                 <span className={styles.readTime}>{readTime}</span>
+                <span className={styles.metaDot}>·</span>
+                <Link to={'/edit/' + post.slug} className={styles.editLink}>Edit</Link>
               </div>
             </div>
           </div>
@@ -63,6 +66,8 @@ const BlogPostPage = () => {
             &larr; Back to Blog
           </Link>
         </footer>
+
+        <GiscusComments slug={post.slug} />
       </article>
     </div>
   );

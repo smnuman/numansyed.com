@@ -265,12 +265,12 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </button>
           </div>
           
-          <button className={styles.writeButton}>
+          <Link to="/write" className={styles.writeButton} onClick={closeMenu}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M12 5v14M5 12h14" />
             </svg>
             Write
-          </button>
+          </Link>
           
           <button onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
             {currentTheme === 'light' ? (

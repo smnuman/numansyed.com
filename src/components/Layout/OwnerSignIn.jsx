@@ -19,25 +19,32 @@ const PersonIcon = () => (
   </svg>
 );
 
-const OwnerSignIn = ({ signedIn }) => {
+const OwnerSignIn = ({ signedIn, variant, onNavigate }) => {
   const { pathname } = useLocation();
   const [ownerDevice, setOwnerDevice] = useState(() => isOwnerDevice());
   useEffect(() => {
     setOwnerDevice(isOwnerDevice());
   }, [pathname]);
 
+  const menu = variant === 'menu';
+  const className = menu ? styles.navLink + ' ' + styles.ownerMenuItem : styles.ownerIcon;
+  const marker = menu ? 'data-owner-menu' : 'data-owner-signin';
   if (signedIn) {
     return (
-      <Link to="/admin" className={styles.ownerIcon} data-owner-signin="signed-in" title="Signed in as smnuman (owner guide)" aria-label="Signed in as smnuman, open the owner guide">
-        <PersonIcon />
-        <span className={styles.ownerDot} aria-hidden="true" />
+      <Link to="/admin" className={className} {...{ [marker]: 'signed-in' }} onClick={onNavigate} title="Signed in as smnuman (owner guide)" aria-label={menu ? undefined : 'Signed in as smnuman, open the owner guide'}>
+        <span className={styles.ownerGlyph}>
+          <PersonIcon />
+          <span className={styles.ownerDot} aria-hidden="true" />
+        </span>
+        {menu && <span>Admin</span>}
       </Link>
     );
   }
   if (!ownerDevice) return null;
   return (
-    <a href={signInHref(pathname)} className={styles.ownerIcon} data-owner-signin="signed-out" title="Sign in with GitHub" aria-label="Sign in with GitHub">
+    <a href={signInHref(pathname)} className={className} {...{ [marker]: 'signed-out' }} title="Sign in with GitHub" aria-label={menu ? undefined : 'Sign in with GitHub'}>
       <KeyIcon />
+      {menu && <span>Sign in</span>}
     </a>
   );
 };

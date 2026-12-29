@@ -59,9 +59,9 @@ const SignedInItems = ({ config, pathname, done }) => {
       </div>
       <div role="separator" className={styles.separator} />
       <Link role="menuitem" className={styles.item} to="/profile" onClick={done} data-menu-item="profile">Edit profile</Link>
-      <Link role="menuitem" className={styles.item} to="/admin" onClick={done} data-menu-item="admin">Admin</Link>
-      <Link role="menuitem" className={styles.item} to="/admin/review" onClick={done} data-menu-item="review">Review queue</Link>
       <Link role="menuitem" className={styles.item} to="/drafts" onClick={done} data-menu-item="drafts">Drafts</Link>
+      <Link role="menuitem" className={styles.item} to="/admin" onClick={done} data-menu-item="admin">Admin</Link>
+      <Link role="menuitem" className={styles.item} to="/admin/review" onClick={done} data-menu-item="review">Post Review</Link>
       <Link role="menuitem" className={styles.item} to="/about" onClick={done} data-menu-item="about">About</Link>
       <div role="separator" className={styles.separator} />
       <button type="button" role="menuitem" className={styles.item} onClick={() => signOutAndReload(pathname, fallback)} data-menu-item="sign-out">Sign out</button>

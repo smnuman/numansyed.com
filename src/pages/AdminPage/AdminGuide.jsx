@@ -50,7 +50,7 @@ const WritingSection = () => (
     </ul>
     <p className={styles.text}>
       When signed in as smnuman, the avatar in the header carries a small green dot and opens the owner menu: New post,
-      a list of sections to write in, Admin, Review queue, Drafts, About, and Sign out. New post opens in the section
+      a list of sections to write in, Edit profile, Drafts, Admin, Post Review, About, and Sign out. New post opens in the section
       picked last in this browser session, or else the <strong>Default section for new posts</strong> from Settings.
       Signing out clears the remembered pick. A small pencil icon appears on each Blog post, Finding, Garden note,
       review, and Today I learned entry and opens that item in the editor. Visitors never see the menu or the pencil.
@@ -131,7 +131,7 @@ const VisibilitySection = () => (
         the live site, sign in and open <code>/edit/&lt;section&gt;/&lt;slug&gt;</code> to read or edit it.
       </li>
       <li>
-        <strong>To make a post public:</strong> use Publish in the <strong>Review queue</strong> tab, or open the post
+        <strong>To make a post public:</strong> use Publish in the <strong>Post Review</strong> tab, or open the post
         in the editor, set <strong>Visibility</strong> to Public, and click <strong>Publish</strong>. Changing the line
         to <code>visibility: public</code> (or deleting it) in the Markdown file on <code>main</code> works too.
       </li>

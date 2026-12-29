@@ -31,7 +31,7 @@ export function adminNav(order = CONFIG_SECTIONS) {
   const review = [{ id: 'all', label: 'All sections' }, ...order.map((id) => ({ id, label: sectionLabel(id) }))];
   return [
     { id: 'settings', label: 'Settings', parts: SETTINGS_PARTS },
-    { id: 'review', label: 'Review queue', parts: review },
+    { id: 'review', label: 'Post Review', parts: review },
     { id: 'guide', label: 'Guide', parts: GUIDE_PARTS },
   ];
 }

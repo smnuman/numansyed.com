@@ -68,17 +68,6 @@
   border-color: var(--color-accent);
 }
 
-.draftsLink {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  padding: var(--space-sm);
-}
-
-.draftsLink:hover {
-  color: var(--color-text-primary);
-}
-
 .draftButton {
   font-family: var(--font-sans);
   font-size: var(--text-sm);

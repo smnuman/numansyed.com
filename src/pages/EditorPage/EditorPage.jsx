@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { marked } from 'marked';
 import styles from './EditorPage.module.css';
 import postStyles from '../BlogPostPage/BlogPostPage.module.css';
-import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
+import EditorAuthGate from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
 import { requestedVisibilityChange, pendingVisibilityText } from './visibilityRequest';
@@ -94,13 +94,22 @@ function figureLossText(before, after, draft) {
     + 'To remove them on purpose, choose "' + action + '".';
 }
 
-function badgeText(saved, versions, visibility) {
-  let base = 'New post';
-  if (versions.hasDraftEdit) base = 'Draft edit (live post unchanged)';
-  else if (saved.exists) base = saved.draft ? 'Draft' : 'Published';
-  if (base === 'Published' && visibility === 'unlisted') return 'Published · Unlisted';
-  if (base === 'Published' && visibility === 'private') return 'Published · Private';
-  return base;
+const VISIBILITY_WORD = { public: 'Public', unlisted: 'Unlisted', private: 'Private' };
+
+function editorBadge(saved, versions, visibility) {
+  if (!saved.exists) return { text: 'New post', published: false, note: 'Not saved yet.' };
+  const live = versions.hasDraftEdit || !saved.draft;
+  if (live && saved.visibility === 'public') {
+    const base = versions.hasDraftEdit ? 'Edit · Published · draft saved' : 'Edit · Published';
+    if (visibility === 'public') return { text: base, published: true, note: 'Live and public.' };
+    return {
+      text: base + ' → ' + VISIBILITY_WORD[visibility],
+      published: true,
+      note: 'Live and public now. Publishing makes it ' + VISIBILITY_WORD[visibility].toLowerCase() + '.',
+    };
+  }
+  if (visibility === 'public') return { text: 'Draft', published: false, note: 'Not public yet. Publishing makes it public.' };
+  return { text: 'Draft · ' + VISIBILITY_WORD[visibility], published: false, note: 'Not public.' };
 }
 
 function versionsFrom(data) {
@@ -308,7 +317,7 @@ const LivePreview = ({ form, readTime, displayDateText, headerImage }) => {
   );
 };
 
-const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility, signOut, markSignedOut, markUnconfigured }) => {
+const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility, markSignedOut, markUnconfigured }) => {
   const editing = Boolean(routeSlug);
   const { writing } = useSiteConfig();
   const [form, setForm] = useState(() => emptyForm(initialSection, writing.defaultVisibility));
@@ -371,6 +380,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
         setSaved({
           exists: true,
           draft: Boolean(data.draft),
+          visibility: normalizeVisibility(data.visibility),
           readTime: data.readTime || '',
           displayDate: data.display_date || '',
         });
@@ -510,7 +520,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
         return;
       }
       setVersions(versionsFrom(data));
-      setSaved((prev) => ({ ...prev, exists: true, draft }));
+      setSaved((prev) => ({ ...prev, exists: true, draft, visibility: data.hasDraftEdit ? prev.visibility : form.visibility }));
       loadedFigures.current = figures;
       const moved = !draft && editing && form.section !== sourceSection;
       setStatus({
@@ -557,7 +567,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   };
   const busy = Boolean(saving) || (editing && !versions.liveSha && !versions.draftSha);
   const sectionChanged = editing && saved.exists && form.section !== sourceSection;
-  const badge = badgeText(saved, versions, form.visibility);
+  const badge = editorBadge(saved, versions, form.visibility);
 
   return (
     <div className={styles.editorPage}>
@@ -566,11 +576,9 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           <div className={styles.topBar}>
             <div className={styles.titleGroup}>
               <h1 className={styles.heading}>{editing ? 'Edit post' : 'Write a post'}</h1>
-              <span className={(saved.exists && saved.draft) || versions.hasDraftEdit ? styles.badgeDraft : styles.badge}>{badge}</span>
+              <span className={badge.published ? styles.badge : styles.badgeDraft} title={badge.note} data-editor-badge>{badge.text}</span>
             </div>
             <div className={styles.actions}>
-              <Link to="/drafts" className={styles.draftsLink}>Drafts</Link>
-              <SignOutButton onSignOut={signOut} />
               <button type="button" className={styles.draftButton} onClick={save(true)} disabled={busy}>
                 {saving === 'draft' ? 'Saving...' : 'Save Draft'}
               </button>
@@ -798,7 +806,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
                   </>
                 )}
                 {status.draft ? (
-                  <>You can find it later on the <Link to="/drafts">Drafts</Link> page.</>
+                  <>It is listed under Drafts in the avatar menu.</>
                 ) : (
                   <>
                     Cloudflare Pages rebuilds the site automatically, so it appears on{' '}
@@ -823,7 +831,7 @@ const EditorPage = () => {
   const { slug, section } = useParams();
   const [searchParams] = useSearchParams();
   const requestedVisibility = searchParams.get('visibility') || '';
-  const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
+  const { auth, markSignedOut, markUnconfigured } = useEditorAuth();
   const routeSection = editRouteSection(section);
   const querySection = searchParams.get('section');
   const { writing } = useSiteConfig();
@@ -851,7 +859,6 @@ const EditorPage = () => {
       sourceSection={routeSection}
       initialSection={initialSection}
       requestedVisibility={requestedVisibility}
-      signOut={signOut}
       markSignedOut={markSignedOut}
       markUnconfigured={markUnconfigured}
     />

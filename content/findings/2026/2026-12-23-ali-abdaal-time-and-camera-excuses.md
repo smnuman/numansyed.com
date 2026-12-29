@@ -10,6 +10,9 @@ tags:
   - youtube
 excerpt: Two Ali Abdaal newsletters from December answer the two excuses that keep people from starting a YouTube channel, lack of time and lack of gear, with systems and the phone you already own.
 visibility: unlisted
+image: /images/findings/ali-abdaal-time-and-camera-excuses/header.svg
+imageDark: /images/findings/ali-abdaal-time-and-camera-excuses/header-dark.svg
+imageAlt: "Illustration of a phone on a simple stand beside a small microphone, next to a calendar labelled every upload with several days ticked"
 sources:
   - newsletter: Ali Abdaal (CreatorNotes)
     sender: ali@aliabdaal.com
@@ -33,6 +36,12 @@ Two of Ali Abdaal's CreatorNotes emails this month deal with the reasons people 
 
 Ali says that when he started in 2017 he was a med student at Cambridge and didn't have the money for expensive cameras, so he started with what he already had, "which at the time was my crappy iPhone." He thinks that was fine then and is still fine now. Most of the successful YouTubers he knows started with whatever they already had, usually a smartphone.
 
+<figure class="float-right">
+  <img class="themeLight" src="/images/findings/ali-abdaal-time-and-camera-excuses/quote.svg" alt="Quote card: your equipment is way less important than having something interesting to say and saying it in an engaging way" width="640" height="642" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/ali-abdaal-time-and-camera-excuses/quote-dark.svg" alt="Quote card: your equipment is way less important than having something interesting to say and saying it in an engaging way" width="640" height="642" loading="lazy" decoding="async" />
+  <figcaption>Ali Abdaal, in his 16 December email.</figcaption>
+</figure>
+
 He admits production quality matters to some extent. But, he writes, "your equipment is way less important than having something interesting to say and saying it in an engaging way." His example is Elizabeth, a friend and former team member, who hit 1,000 subscribers in two months while filming all her videos on her iPhone, back in 2021.
 
 His rough guide: a smartphone with decent lighting and maybe a $20 lapel mic "will get you about 90% of the way there." For editing, he points to free options like DaVinci Resolve, and says much of the editing can be done with AI these days. For most people, he says, the bottleneck is showing up consistently and being willing to put themselves out there.
@@ -42,6 +51,12 @@ His rough guide: a smartphone with decent lighting and maybe a $20 lapel mic "wi
 In the 23 December email, Ali says he waited seven years to start his channel. He started in 2017 as a medical student at Cambridge and kept going through two years working full-time as a junior doctor, growing from zero to around 1.3 million subscribers. He reckons that piecing together scattered advice into a workable system made it take a lot longer than it would for someone with the right systems in place.
 
 His approach comes from The E-Myth Revisited. After reading it, he built systems for each part of the production process, and he credits that with growth in 2019 that led to his channel more than doubling in 12 months while he was still working as a doctor.
+
+<figure class="float-left">
+  <img class="themeLight" src="/images/findings/ali-abdaal-time-and-camera-excuses/reuse.svg" alt="Diagram: decide once what to talk about, how to structure it, where to set up the camera and what the edit should look like, then reuse those decisions for upload 1, upload 2 and upload 3" width="640" height="980" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/ali-abdaal-time-and-camera-excuses/reuse-dark.svg" alt="Diagram: decide once what to talk about, how to structure it, where to set up the camera and what the edit should look like, then reuse those decisions for upload 1, upload 2 and upload 3" width="640" height="980" loading="lazy" decoding="async" />
+  <figcaption>A simple system lets you make some decisions once and reuse them for each upload.</figcaption>
+</figure>
 
 The reason, as he explains it: "a system helps you avoid treating every upload like a completely new project." If every time you sit down you have to decide what to talk about, how to structure it, where to set up the camera and what the edit should look like, those decisions eat into the limited time you have. A simple system lets you make some of those decisions once and reuse them, which leaves more time for ideation, packaging, and making the content valuable for your audience.
 

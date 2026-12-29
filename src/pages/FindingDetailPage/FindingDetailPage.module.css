@@ -263,3 +263,94 @@
   color: var(--color-text-primary);
   text-decoration: underline;
 }
+
+.headerFigure {
+  margin: 0 0 var(--space-2xl);
+}
+
+.headerFigure img,
+.storyBody figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.storyBody figure {
+  margin: var(--space-2xl) auto;
+}
+
+
+.storyBody figcaption {
+  margin-top: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.headerFigure img.themeDark,
+.storyBody img:global(.themeDark) {
+  display: none;
+}
+
+:global([data-theme="dark"]) .headerFigure img.themeDark,
+:global([data-theme="dark"]) .storyBody img:global(.themeDark) {
+  display: block;
+}
+
+:global([data-theme="dark"]) .headerFigure img.themeLight,
+:global([data-theme="dark"]) .storyBody img:global(.themeLight) {
+  display: none;
+}
+
+/* Inline visuals sit between paragraphs at full width on narrow screens. */
+.storyBody figure:global(.portrait),
+.storyBody figure:global(.float-left),
+.storyBody figure:global(.float-right) {
+  max-width: 420px;
+}
+
+.storyBody h2,
+.storyBody h3,
+.storyBody hr {
+  clear: both;
+}
+
+.storyBody::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+/* From 600px up, float-left and float-right figures sit beside the text, which wraps around them.
+   The container check keeps the text beside a float at least about 320px wide. */
+@media (min-width: 600px) {
+  .storyBody {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 600px) {
+    .storyBody figure:global(.float-left),
+    .storyBody figure:global(.float-right) {
+      width: 42%;
+      max-width: 320px;
+      margin-top: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .storyBody figure:global(.float-right) {
+      float: right;
+      margin-left: var(--space-xl);
+    }
+
+    .storyBody figure:global(.float-left) {
+      float: left;
+      margin-right: var(--space-xl);
+    }
+  }
+}

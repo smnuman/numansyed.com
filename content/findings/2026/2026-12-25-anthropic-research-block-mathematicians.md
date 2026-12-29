@@ -9,6 +9,9 @@ tags:
   - math
 excerpt: AI Breakfast followed Anthropic's decision to stop public Claude models from helping with AI research, the backlash from Nvidia and others, and the new math filters in Opus 5.6 and Sonnet 5.6.
 visibility: unlisted
+image: /images/findings/anthropic-research-block-mathematicians/header.svg
+imageDark: /images/findings/anthropic-research-block-mathematicians/header-dark.svg
+imageAlt: "Illustration of a gate labelled research filters with a lowered striped barrier, turning away cards marked geometry and number theory, while a card marked coursework passes through on the other side"
 sources:
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
@@ -32,6 +35,12 @@ Two AI Breakfast issues this week, on 21 and 25 December, covered a decision by 
 
 ## The decision
 
+<figure class="float-right">
+  <img class="themeLight" src="/images/findings/anthropic-research-block-mathematicians/timeline.svg" alt="Timeline with two entries: on 21 December, public Claude models will stop helping people build better large language models; on 25 December, Opus 5.6 and Sonnet 5.6 ship with filters that often refuse some math research" width="640" height="860" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/anthropic-research-block-mathematicians/timeline-dark.svg" alt="Timeline with two entries: on 21 December, public Claude models will stop helping people build better large language models; on 25 December, Opus 5.6 and Sonnet 5.6 ship with filters that often refuse some math research" width="640" height="860" loading="lazy" decoding="async" />
+  <figcaption>Two Anthropic decisions, four days apart.</figcaption>
+</figure>
+
 On 21 December, AI Breakfast reported that Anthropic will stop its public Claude models from helping people build better large language models, while keeping that ability for itself. Anthropic's stated fear is that breakthroughs could spread too fast to control and help China catch up.
 
 The argument is about compute multipliers, the algorithmic efficiency gains that let a given pile of chips train a better model. Anthropic's line on them, quoted by the newsletter: "Once shared, they cannot be recalled." Anthropic wants laws that bind every frontier developer, with waiting periods of perhaps 60 to 90 days and government authority to block a training run or a release. It is also delaying its own next major pretraining run by at least six weeks and testing a 14-day waiting period before pointing new frontier models at capabilities research.
@@ -43,6 +52,12 @@ The weekend went badly for Anthropic, according to the newsletter. Per Axios, Nv
 ## Then the math filters
 
 On 25 December, AI Breakfast reported that Claude Opus 5.6 and Sonnet 5.6 shipped on Monday with new filters meant to stop anyone from using them to break encryption. Anthropic's own documentation says research in cryptography, number theory, complexity theory and quantum algorithms is "often refused," and that this includes "some benign research that seems unrelated to cryptography." Coursework and applied math should work as usual.
+
+<figure class="float-left">
+  <img class="themeLight" src="/images/findings/anthropic-research-block-mathematicians/quote.svg" alt="Quote card: Daniel Litt called it absolutely absurd" width="640" height="394" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/anthropic-research-block-mathematicians/quote-dark.svg" alt="Quote card: Daniel Litt called it absolutely absurd" width="640" height="394" loading="lazy" decoding="async" />
+  <figcaption>Daniel Litt, a Toronto mathematician, on a geometry question being bumped to the older Opus 5.5.</figcaption>
+</figure>
 
 Researchers hit the wall within hours. Toronto mathematician Daniel Litt called it "absolutely absurd" when a geometry question got bumped to the older Opus 5.5. MIT's Ryan Williams said "nothing even remotely related to my work" gets through. Jasper Dekoninck of ETH Zurich said a preliminary run on the MathArena benchmark had the model refusing half the questions.
 

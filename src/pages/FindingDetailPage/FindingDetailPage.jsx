@@ -38,6 +38,29 @@ const FindingDetailPage = () => {
           </div>
         </header>
 
+        {finding.image && (
+          <figure className={styles.headerFigure}>
+            <img
+              className={finding.imageDark ? styles.themeLight : undefined}
+              src={finding.image}
+              alt={finding.imageAlt}
+              width="1400"
+              height="720"
+              decoding="async"
+            />
+            {finding.imageDark && (
+              <img
+                className={styles.themeDark}
+                src={finding.imageDark}
+                alt={finding.imageAlt}
+                width="1400"
+                height="720"
+                decoding="async"
+              />
+            )}
+          </figure>
+        )}
+
         <div
           className={styles.storyBody}
           dangerouslySetInnerHTML={{ __html: finding.html }}

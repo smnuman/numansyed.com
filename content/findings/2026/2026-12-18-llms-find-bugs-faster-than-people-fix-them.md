@@ -10,6 +10,9 @@ tags:
   - developer tools
 excerpt: FAUN.dev's SoftwareEngineeringLinks issue of 16 December covers why AI bug finders don't close the gap on fixes, nine rules for running coding agents in a loop, and a handful of small developer tools.
 visibility: unlisted
+image: /images/findings/llms-find-bugs-faster-than-people-fix-them/header.svg
+imageDark: /images/findings/llms-find-bugs-faster-than-people-fix-them/header-dark.svg
+imageAlt: "Illustration with two panels: on the left, proving a bug with one failing test, marked quick; on the right, trusting a fix that must be right in every case, shown as a checklist of ticks"
 sources:
   - newsletter: "FAUN.dev (SoftwareEngineeringLinks #559)"
     sender: community@faun.dev
@@ -30,7 +33,19 @@ That matches what I see with coding agents. Getting a failing case is quick. Dec
 
 ## Nine rules for agents in a loop
 
+<figure class="float-right">
+  <img class="themeLight" src="/images/findings/llms-find-bugs-faster-than-people-fix-them/loop.svg" alt="Diagram of agents in a loop: agents change code, a person reviews it, an arrow loops back, and the loop ends with stop triggers and a kill switch" width="640" height="760" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/llms-find-bugs-faster-than-people-fix-them/loop-dark.svg" alt="Diagram of agents in a loop: agents change code, a person reviews it, an arrow loops back, and the loop ends with stop triggers and a kill switch" width="640" height="760" loading="lazy" decoding="async" />
+  <figcaption>Jon Williams lists nine principles for running agents in a loop, ending with stop triggers and a kill switch.</figcaption>
+</figure>
+
 Jon Williams lists nine principles for running AI coding agents in a loop, ending with stop triggers and a kill switch, drawn from work at Pyn. The post includes a throughput formula that shows why the automerge share matters: 10 manual reviews a day yield 20 merged pull requests at 50% automerge and 100 at 90%. The team also cut CI to ninety seconds.
+
+<figure class="float-left">
+  <img class="themeLight" src="/images/findings/llms-find-bugs-faster-than-people-fix-them/chart.svg" alt="Bar chart: 10 manual reviews a day yield 20 merged pull requests at 50 percent automerge and 100 at 90 percent automerge" width="640" height="760" loading="lazy" decoding="async" />
+  <img class="themeDark" src="/images/findings/llms-find-bugs-faster-than-people-fix-them/chart-dark.svg" alt="Bar chart: 10 manual reviews a day yield 20 merged pull requests at 50 percent automerge and 100 at 90 percent automerge" width="640" height="760" loading="lazy" decoding="async" />
+  <figcaption>With 10 manual reviews a day, a higher automerge share means more merged pull requests.</figcaption>
+</figure>
 
 The numbers make the point that review capacity, not generation, sets the pace. If most changes still need a person to look at them, faster agents mostly add to the review queue.
 

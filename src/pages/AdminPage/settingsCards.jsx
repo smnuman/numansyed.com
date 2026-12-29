@@ -49,19 +49,19 @@ export const SectionsCard = ({ config, set }) => {
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' up'} disabled={index === 0} onClick={() => set(['sections', 'order'], move(order, index, -1))}>&uarr;</button>
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' down'} disabled={index === order.length - 1} onClick={() => set(['sections', 'order'], move(order, index, 1))}>&darr;</button>
           </span>
-          <span className={styles.sectionText}>
-            <span className={styles.sectionName}>{sectionLabel(id)}</span>
+          <span className={styles.sectionName}>{sectionLabel(id)}</span>
+          <span className={styles.rowToggles}>
+            <label className={styles.inlineToggle}>
+              <input type="checkbox" role="switch" className={styles.switch} checked={enabled[id]} onChange={(e) => set(['sections', 'enabled', id], e.target.checked)} data-setting={'sections.enabled.' + id} />
+              <span>Shown</span>
+            </label>
             {COMMENT_SECTIONS.includes(id) && (
-              <label className={styles.subToggle}>
+              <label className={styles.inlineToggle}>
+                <input type="checkbox" role="switch" className={styles.switch} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
                 <span>Comments</span>
-                <input type="checkbox" role="switch" className={styles.switchSmall} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
               </label>
             )}
           </span>
-          <label className={styles.inlineToggle}>
-            <input type="checkbox" role="switch" className={styles.switch} checked={enabled[id]} onChange={(e) => set(['sections', 'enabled', id], e.target.checked)} data-setting={'sections.enabled.' + id} />
-            <span>Shown</span>
-          </label>
         </div>
       ))}
     </Card>

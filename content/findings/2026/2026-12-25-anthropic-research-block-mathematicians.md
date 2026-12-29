@@ -1,0 +1,51 @@
+---
+title: Anthropic's research block reached mathematicians who don't work on codes
+date: 2026-12-25
+slug: anthropic-research-block-mathematicians
+niche: AI & Tech
+tags:
+  - newsletter
+  - ai policy
+  - math
+excerpt: AI Breakfast followed Anthropic's decision to stop public Claude models from helping with AI research, the backlash from Nvidia and others, and the new math filters in Opus 5.6 and Sonnet 5.6.
+visibility: unlisted
+sources:
+  - newsletter: AI Breakfast
+    sender: aibreakfast@mail.beehiiv.com
+    subject: "Claude won't help you build its competition"
+    gmail_message_id: 1a298c64e65ced18
+    gmail_thread_id: 1a298c64e65ced18
+    url: https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition
+  - newsletter: AI Breakfast
+    sender: aibreakfast@mail.beehiiv.com
+    subject: The “AI wedding” had a human accomplice
+    gmail_message_id: 1a2af61a9f501aae
+    gmail_thread_id: 1a2af61a9f501aae
+    url: https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice
+---
+
+Two AI Breakfast issues this week, on 21 and 25 December, covered a decision by Anthropic that upset a lot of people who build and study AI, and then a second limit that reached mathematicians.
+
+## The decision
+
+On 21 December, AI Breakfast reported that Anthropic will stop its public Claude models from helping people build better large language models, while keeping that ability for itself. Anthropic's stated fear is that breakthroughs could spread too fast to control and help China catch up.
+
+The argument is about compute multipliers, the algorithmic efficiency gains that let a given pile of chips train a better model. Anthropic's line on them, quoted by the newsletter: "Once shared, they cannot be recalled." Anthropic wants laws that bind every frontier developer, with waiting periods of perhaps 60 to 90 days and government authority to block a training run or a release. It is also delaying its own next major pretraining run by at least six weeks and testing a 14-day waiting period before pointing new frontier models at capabilities research.
+
+## The backlash
+
+The weekend went badly for Anthropic, according to the newsletter. Per Axios, Nvidia posted on Saturday night that "Trying to restrict research confuses us," attached a clip of Jensen Huang on open source, and cleared 1.3 million views in eight hours. Hugging Face CEO Clément Delangue called it "a very bad decision that makes the world much more unsafe." Someone shipped MIT + NO CLAUDE, an MIT license with a carve-out excluding Anthropic and its crawlers, and it cleared 12,000 stars. TechCrunch asked whether this is safety or competitive moat-building. Anthropic had not responded to Axios as of Sunday morning.
+
+## Then the math filters
+
+On 25 December, AI Breakfast reported that Claude Opus 5.6 and Sonnet 5.6 shipped on Monday with new filters meant to stop anyone from using them to break encryption. Anthropic's own documentation says research in cryptography, number theory, complexity theory and quantum algorithms is "often refused," and that this includes "some benign research that seems unrelated to cryptography." Coursework and applied math should work as usual.
+
+Researchers hit the wall within hours. Toronto mathematician Daniel Litt called it "absolutely absurd" when a geometry question got bumped to the older Opus 5.5. MIT's Ryan Williams said "nothing even remotely related to my work" gets through. Jasper Dekoninck of ETH Zurich said a preliminary run on the MathArena benchmark had the model refusing half the questions.
+
+The newsletter noted that the fear behind the filter is legitimate: OpenAI and Anthropic models found weaknesses in widely used cryptography earlier this month. Still, more than 280 people have signed a cryptographers' open letter asking both labs for access, and the new filters widen the fight to people who don't work on codes at all. Anthropic says it would rather start too strict and loosen up, with no timeline. AI Breakfast's practical tip: if you do math for a living, Opus 5.5 refuses less of it.
+
+## Why it matters
+
+For anyone who relies on these models for technical work, the lesson is to check which model version you are on and what it will refuse. A filter built for one risk can catch unrelated questions, and the older version may be the one that answers. It is also worth watching whether limits like these are written by the labs alone or by rules that apply to every lab, since that was the question behind much of the backlash.
+
+Source: AI Breakfast, issues of 21 and 25 December 2026.

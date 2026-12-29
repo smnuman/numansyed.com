@@ -4,6 +4,7 @@ import { getTilEntryBySlug } from '../../data/tilEntries';
 import TilEntry from './TilEntry';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
+import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import styles from './TILPage.module.css';
 
 const TILEntryPage = () => {
@@ -23,6 +24,7 @@ const TILEntryPage = () => {
       <div className={styles.entryList}>
         <TilEntry entry={entry} />
       </div>
+      <GiscusComments slug={'til-' + entry.slug} section="til" />
     </div>
   );
 };

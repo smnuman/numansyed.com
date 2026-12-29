@@ -143,49 +143,10 @@
   transform: translateX(14px);
 }
 
-.switchSmall {
-  appearance: none;
-  flex-shrink: 0;
-  position: relative;
-  width: 26px;
-  height: 15px;
-  margin: 0;
-  border-radius: 99px;
-  background-color: var(--color-border-strong);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-.switchSmall::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background-color: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform var(--transition-fast);
-}
-
-.switchSmall:checked {
-  background-color: var(--color-accent);
-}
-
-.switchSmall:checked::after {
-  transform: translateX(11px);
-}
-
-.switchSmall:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .sectionRow {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: 12px;
   padding: 7px 0;
   border-top: 1px solid var(--color-border);
@@ -212,37 +173,28 @@
   cursor: default;
 }
 
-.sectionText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-  text-align: left;
-}
-
 .sectionName {
+  min-width: 0;
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--color-text-primary);
+  text-align: left;
 }
 
-.subToggle {
-  display: inline-flex;
-  align-items: center;
+.rowToggles {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  cursor: pointer;
 }
 
 .inlineToggle {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 34px 5.6em;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  column-gap: 8px;
   font-size: 0.8rem;
   color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
 .comingLater {

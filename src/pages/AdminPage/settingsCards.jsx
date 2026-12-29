@@ -1,5 +1,5 @@
 import React from 'react';
-import { COMMENT_SECTIONS, CONFIG_SECTIONS } from '../../config/siteConfigSchema';
+import { CONFIG_SECTIONS } from '../../config/siteConfigSchema';
 import { SECTIONS, VISIBILITY_OPTIONS, sectionLabel } from '../EditorPage/editorSections';
 import { Card, ComingLater, SelectField, TextField, Toggle } from './adminControls';
 import styles from './AdminPanel.module.css';
@@ -42,26 +42,24 @@ function move(order, index, step) {
 export const SectionsCard = ({ config, set }) => {
   const { order, enabled, comments } = config.sections;
   return (
-    <Card title="Sections" hint="Order sets the menu, footer and New post list. A hidden section leaves the menu, footer, home page and New post list; direct links keep working. Comments use Giscus on Blog and Reviews.">
+    <Card title="Sections" hint="Order sets the menu, footer and New post list. A hidden section leaves the menu, footer, home page and New post list; direct links keep working. Comments are set per section and use Giscus.">
       {order.map((id, index) => (
         <div key={id} className={styles.sectionRow} data-section-row={id}>
           <span className={styles.orderButtons}>
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' up'} disabled={index === 0} onClick={() => set(['sections', 'order'], move(order, index, -1))}>&uarr;</button>
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' down'} disabled={index === order.length - 1} onClick={() => set(['sections', 'order'], move(order, index, 1))}>&darr;</button>
           </span>
-          <span className={styles.sectionText}>
-            <span className={styles.sectionName}>{sectionLabel(id)}</span>
-            {COMMENT_SECTIONS.includes(id) && (
-              <label className={styles.subToggle}>
-                <span>Comments</span>
-                <input type="checkbox" role="switch" className={styles.switchSmall} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
-              </label>
-            )}
+          <span className={styles.sectionName}>{sectionLabel(id)}</span>
+          <span className={styles.rowToggles}>
+            <label className={styles.inlineToggle}>
+              <input type="checkbox" role="switch" className={styles.switch} checked={enabled[id]} onChange={(e) => set(['sections', 'enabled', id], e.target.checked)} data-setting={'sections.enabled.' + id} />
+              <span>Shown</span>
+            </label>
+            <label className={styles.inlineToggle}>
+              <input type="checkbox" role="switch" className={styles.switch} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
+              <span>Comments</span>
+            </label>
           </span>
-          <label className={styles.inlineToggle}>
-            <input type="checkbox" role="switch" className={styles.switch} checked={enabled[id]} onChange={(e) => set(['sections', 'enabled', id], e.target.checked)} data-setting={'sections.enabled.' + id} />
-            <span>Shown</span>
-          </label>
         </div>
       ))}
     </Card>

@@ -5,6 +5,7 @@ import styles from './GardenNotePage.module.css';
 import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import EditLink from '../../components/EditorAuth/EditLink';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
+import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const GardenNotePage = () => {
@@ -97,6 +98,8 @@ const GardenNotePage = () => {
             &larr; Back to Garden
           </Link>
         </footer>
+
+        <GiscusComments slug={'garden-' + note.slug} section="garden" />
       </article>
     </div>
   );

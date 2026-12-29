@@ -6,6 +6,7 @@ import EditLink from '../../components/EditorAuth/EditLink';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import FindingSources from './FindingSources';
+import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const FindingDetailPage = () => {
@@ -57,6 +58,8 @@ const FindingDetailPage = () => {
             &larr; Back to Findings
           </Link>
         </footer>
+
+        <GiscusComments slug={'finding-' + finding.slug} section="findings" />
       </article>
     </div>
   );

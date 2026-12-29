@@ -1,0 +1,55 @@
+.page,
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text-primary, #242424);
+}
+
+.app {
+  padding-top: 96px;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.text,
+.hint,
+.detail {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  color: var(--color-text-secondary, #6b6b6b);
+}
+
+.detail {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+
+.hint {
+  font-size: 0.85rem;
+  margin-top: 16px;
+}
+
+.button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 99px;
+  background-color: var(--color-accent, #1a8917);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent, #1a8917);
+  outline-offset: 2px;
+}

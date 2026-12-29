@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
@@ -18,8 +18,10 @@ import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
 
 import DraftsPage from './pages/DraftsPage/DraftsPage';
 import { useNoIndexPrivatePages } from './hooks/useNoIndexPrivatePages';
-const EditorPage = lazy(() => import('./pages/EditorPage/EditorPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage/AdminPage'));
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
+import { lazyWithReload } from './components/ErrorBoundary/lazyWithReload';
+const EditorPage = lazyWithReload(() => import('./pages/EditorPage/EditorPage'));
+const AdminPage = lazyWithReload(() => import('./pages/AdminPage/AdminPage'));
 
 import './App.css';
 
@@ -61,6 +63,15 @@ const AppRoutes = () => {
   );
 };
 
+const RoutedContent = () => {
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary resetKey={pathname} variant="page">
+      <AppRoutes />
+    </ErrorBoundary>
+  );
+};
+
 function App() {
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -77,15 +88,17 @@ function App() {
   };
 
   return (
-    <Router>
-      <div className="app-container">
-        <Header toggleTheme={toggleTheme} currentTheme={theme} />
-        <main>
-          <AppRoutes />
-        </main>
-        <Footer />
-      </div>
-    </Router>
+    <ErrorBoundary variant="app">
+      <Router>
+        <div className="app-container">
+          <Header toggleTheme={toggleTheme} currentTheme={theme} />
+          <main>
+            <RoutedContent />
+          </main>
+          <Footer />
+        </div>
+      </Router>
+    </ErrorBoundary>
   );
 }
 

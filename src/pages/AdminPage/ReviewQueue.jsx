@@ -46,7 +46,7 @@ const ReviewQueue = ({ markSignedOut }) => {
           setError(data.error || 'Could not load the review queue.');
           return;
         }
-        setItems(Array.isArray(data.items) ? data.items : []);
+        setItems(Array.isArray(data.items) ? data.items.filter((item) => item && typeof item.section === 'string' && typeof item.slug === 'string') : []);
       })
       .catch(() => {
         if (!cancelled) setError('Could not reach the editor API.');

@@ -14,7 +14,8 @@ const READ_LINKS = {
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-  const { site, ...config } = useSiteConfig();
+  const { site, siteInfo, ...config } = useSiteConfig();
+  const copyright = (siteInfo?.copyright || '').replaceAll('{year}', String(currentYear));
   const { github, linkedin, email } = site.social;
   
   return (
@@ -67,9 +68,13 @@ const Footer = () => {
         
         <div className={styles.footerBottom}>
           <div className={styles.copyright}>
-            <span>&copy; {currentYear} {site.title}</span>
-            <span className={styles.separator}>·</span>
-            <span>All rights reserved</span>
+            {copyright ? <span>{copyright}</span> : (
+              <>
+                <span>&copy; {currentYear} {site.title}</span>
+                <span className={styles.separator}>·</span>
+                <span>All rights reserved</span>
+              </>
+            )}
           </div>
           <div className={styles.footerMeta}>
             <a href="#" className={styles.metaLink}>Terms</a>

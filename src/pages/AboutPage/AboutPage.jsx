@@ -1,19 +1,25 @@
 import React from 'react';
+import { useSiteConfig } from '../../config/siteConfig';
 import styles from './AboutPage.module.css';
 // import profilePic from '../../assets/profile.jpg'; // Placeholder for a profile picture
 
 const AboutPage = () => {
+  const { site } = useSiteConfig();
+  const { github, linkedin, email } = site.social;
+  const hasLinks = Boolean(github || linkedin || email);
   return (
     <div className={`${styles.aboutPage} container`}>
       <h1 className={styles.pageTitle}>About Me</h1>
       <section className={styles.introSection}>
-        {/*
-        <div className={styles.profileImageContainer}>
-          <img src={profilePic} alt="Numan Syed" className={styles.profileImage} />
-        </div>
-        */}
+        {site.avatarUrl && (
+          <div className={styles.profileImageContainer}>
+            <img src={site.avatarUrl} alt={site.title} className={styles.profileImage} />
+          </div>
+        )}
         <div className={styles.introText}>
-          <h2>Hi, I'm Numan Syed</h2>
+          <h2>Hi, I'm {site.title}</h2>
+          {site.tagline && <p className={styles.profileTagline}>{site.tagline}</p>}
+          {site.intro && <p data-about-bio="">{site.intro}</p>}
           <p>
             I'm a passionate software developer with a keen interest in web technologies,
             problem-solving, and creating intuitive user experiences. This website serves as
@@ -59,8 +65,15 @@ const AboutPage = () => {
         <h2>Let's Connect</h2>
         <p>
           I'm always open to discussions, collaborations, or just a friendly chat.
-          Feel free to reach out! (Contact methods to be added later - e.g., LinkedIn, GitHub, Email).
+          Feel free to reach out!
         </p>
+        {hasLinks && (
+          <ul className={styles.connectList} data-about-links="">
+            {github && <li><a href={github} target="_blank" rel="noopener noreferrer">GitHub</a></li>}
+            {linkedin && <li><a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>}
+            {email && <li><a href={'mailto:' + email}>Email</a></li>}
+          </ul>
+        )}
       </section>
     </div>
   );

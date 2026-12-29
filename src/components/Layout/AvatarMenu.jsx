@@ -58,6 +58,7 @@ const SignedInItems = ({ config, pathname, done }) => {
         ))}
       </div>
       <div role="separator" className={styles.separator} />
+      <Link role="menuitem" className={styles.item} to="/profile" onClick={done} data-menu-item="profile">Edit profile</Link>
       <Link role="menuitem" className={styles.item} to="/admin" onClick={done} data-menu-item="admin">Admin</Link>
       <Link role="menuitem" className={styles.item} to="/admin/review" onClick={done} data-menu-item="review">Review queue</Link>
       <Link role="menuitem" className={styles.item} to="/drafts" onClick={done} data-menu-item="drafts">Drafts</Link>

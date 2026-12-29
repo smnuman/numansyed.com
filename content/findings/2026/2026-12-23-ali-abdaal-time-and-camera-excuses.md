@@ -16,11 +16,15 @@ sources:
     subject: Stop waiting for the right camera. Just start.
     gmail_message_id: 1a27e4e91e3b5244
     gmail_thread_id: 1a27e4e91e3b5244
+    date: 2026-12-16
+    type: newsletter
   - newsletter: Ali Abdaal (CreatorNotes)
     sender: ali@aliabdaal.com
     subject: How much time does YouTube actually take?
     gmail_message_id: 1a2a3a3153691eda
     gmail_thread_id: 1a2a3a3153691eda
+    date: 2026-12-23
+    type: newsletter
 ---
 
 Two of Ali Abdaal's CreatorNotes emails this month deal with the reasons people give for not starting a YouTube channel. On 16 December he wrote about gear. On 23 December he wrote about time. Both come down to the same advice: start with what you have, and make the repeated decisions once.

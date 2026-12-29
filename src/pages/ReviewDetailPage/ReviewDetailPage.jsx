@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getReviewBySlug, renderStars } from '../../data/reviews';
 import styles from './ReviewDetailPage.module.css';
+import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
@@ -23,7 +24,10 @@ const ReviewDetailPage = () => {
           {review.category && (
             <span className={styles.categoryBadge}>{review.category}</span>
           )}
-          <h1 className={styles.reviewTitle}>{review.title}</h1>
+          <h1 className={styles.reviewTitle}>
+            {review.title}
+            <ReviewBadge visibility={review.visibility} section="reviews" slug={review.slug} />
+          </h1>
           <div className={styles.reviewMeta}>
             <span className={styles.reviewRating} aria-label={'Rating: ' + review.rating + ' out of 5'}>
               <span aria-hidden="true">{renderStars(review.rating)}</span> ({review.rating}/5)

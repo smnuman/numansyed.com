@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { gardenNotes, getGardenNoteBySlug, statusInfo } from '../../data/gardenNotes';
 import styles from './GardenNotePage.module.css';
+import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import EditLink from '../../components/EditorAuth/EditLink';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
@@ -30,7 +31,10 @@ const GardenNotePage = () => {
             <span className={styles.statusSep}>&mdash;</span>
             <span className={styles.statusDesc}>{status.description}</span>
           </div>
-          <h1 className={styles.noteTitle}>{note.title}</h1>
+          <h1 className={styles.noteTitle}>
+            {note.title}
+            <ReviewBadge visibility={note.visibility} section="garden" slug={note.slug} />
+          </h1>
           <div className={styles.metaLine}>
             <span>Last updated: {note.lastUpdated}</span>
             <span className={styles.metaDot}>&middot;</span>

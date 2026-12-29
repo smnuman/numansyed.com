@@ -16,6 +16,8 @@ sources:
     subject: "🐻 SoftwareEngineeringLinks | GitHub Sponsors paid out $60 of a $1,000 donation"
     gmail_message_id: 1a28b40cde03f87b
     gmail_thread_id: 1a28b40cde03f87b
+    date: 2026-12-18
+    type: newsletter
 ---
 
 FAUN.dev's SoftwareEngineeringLinks, issue #559 dated 16 December 2026, says much of its week "is about trusting machines with code." Two pieces stood out to me: one on AI bug reports in PostgreSQL, and one on keeping coding agents from running in circles.

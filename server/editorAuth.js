@@ -2,7 +2,7 @@ const OWNER_LOGIN = 'smnuman';
 const SECTION_RE = '(?:blog|findings|garden|til|reviews)';
 const SLUG_PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const RETURN_TO_EDIT_RE = new RegExp('^/edit/' + SLUG_PART + '$');
-const RETURN_TO_SECTION_EDIT_RE = new RegExp('^/edit/' + SECTION_RE + '/' + SLUG_PART + '$');
+const RETURN_TO_SECTION_EDIT_RE = new RegExp('^/edit/' + SECTION_RE + '/' + SLUG_PART + '(?:\\?visibility=(?:public|unlisted|private))?$');
 const RETURN_TO_WRITE_RE = new RegExp('^/write(?:\\?section=' + SECTION_RE + ')?$');
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const TOKEN_PART_RE = /^[A-Za-z0-9_-]+$/;

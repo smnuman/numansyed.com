@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getBlogPostBySlug } from '../../data/blogPosts';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import styles from './BlogPostPage.module.css';
+import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
@@ -23,7 +24,10 @@ const BlogPostPage = () => {
       <article className={styles.postContent}>
         <VisibilityNotice visibility={post.visibility} />
         <header className={styles.articleHeader}>
-          <h1 className={styles.postTitle}>{post.title}</h1>
+          <h1 className={styles.postTitle}>
+            {post.title}
+            <ReviewBadge visibility={post.visibility} section="blog" slug={post.slug} />
+          </h1>
           
           <div className={styles.authorBlock}>
             <div className={styles.authorAvatar}>N</div>

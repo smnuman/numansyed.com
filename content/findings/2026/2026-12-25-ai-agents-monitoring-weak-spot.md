@@ -16,18 +16,24 @@ sources:
     gmail_message_id: 1a298c64e65ced18
     gmail_thread_id: 1a298c64e65ced18
     url: https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition
+    date: 2026-12-21
+    type: newsletter
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
     subject: OpenAI has a better model, and you can't have it.
     gmail_message_id: 1a2a38f09a7617d0
     gmail_thread_id: 1a2a38f09a7617d0
     url: https://aibreakfast.beehiiv.com/p/openai-has-a-better-model-and-you-can-t-have-it
+    date: 2026-12-23
+    type: newsletter
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
     subject: The “AI wedding” had a human accomplice
     gmail_message_id: 1a2af61a9f501aae
     gmail_thread_id: 1a2af61a9f501aae
     url: https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice
+    date: 2026-12-25
+    type: newsletter
 ---
 
 Three AI Breakfast issues this week kept asking the same question: when an AI agent makes a decision, does anyone notice?

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const PRIVATE_PATH_RE = /^\/(admin|write|drafts|edit)(\/|$)/i;
+const PRIVATE_PATH_RE = /^\/(admin|write|drafts|edit|signin)(\/|$)/i;
 
 export function isPrivatePath(pathname) {
   return PRIVATE_PATH_RE.test(pathname);

@@ -4,6 +4,7 @@ const SLUG_PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const RETURN_TO_EDIT_RE = new RegExp('^/edit/' + SLUG_PART + '$');
 const RETURN_TO_SECTION_EDIT_RE = new RegExp('^/edit/' + SECTION_RE + '/' + SLUG_PART + '(?:\\?visibility=(?:public|unlisted|private))?$');
 const RETURN_TO_WRITE_RE = new RegExp('^/write(?:\\?section=' + SECTION_RE + ')?$');
+const RETURN_TO_SITE_RE = new RegExp('^/(?:(?:' + SECTION_RE + ')(?:/' + SLUG_PART + ')?|about)?$');
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const TOKEN_PART_RE = /^[A-Za-z0-9_-]+$/;
 const STATE_TTL_S = 600;
@@ -15,6 +16,8 @@ const COOKIE_FLAGS = 'HttpOnly; Secure; SameSite=Lax; Path=/';
 const SESSION_TTL_S = 604800;
 const STATE_COOKIE = 'ns_oauth_state';
 const SESSION_COOKIE = 'ns_editor_session';
+const OWNER_DEVICE_COOKIE = 'ns_owner_device';
+const OWNER_DEVICE_TTL_S = 31536000;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -42,12 +45,13 @@ export function postsConfigured(env) {
   return authConfigured(env) && Boolean(env.GITHUB_TOKEN);
 }
 
-export function validateReturnTo(value) {
-  if (typeof value !== 'string') return DEFAULT_RETURN_TO;
-  if (CONTROL_CHAR_RE.test(value) || value.length > 200) return DEFAULT_RETURN_TO;
+export function validateReturnTo(value, fallback = DEFAULT_RETURN_TO) {
+  if (typeof value !== 'string') return fallback;
+  if (CONTROL_CHAR_RE.test(value) || value.length > 200) return fallback;
+  if (RETURN_TO_SITE_RE.test(value)) return value;
   if (value === '/drafts' || value === '/admin' || RETURN_TO_WRITE_RE.test(value)) return value;
   if (RETURN_TO_EDIT_RE.test(value) || RETURN_TO_SECTION_EDIT_RE.test(value)) return value;
-  return DEFAULT_RETURN_TO;
+  return fallback;
 }
 
 function timingSafeEqual(a, b) {
@@ -198,8 +202,18 @@ export function callbackUrl(request) {
   return (origin.startsWith('https://') ? origin : FALLBACK_ORIGIN) + '/api/auth/callback';
 }
 
+function ownerDeviceCookie() {
+  return OWNER_DEVICE_COOKIE + '=1; Secure; SameSite=Lax; Path=/; Max-Age=' + OWNER_DEVICE_TTL_S;
+}
+
+function clearOwnerDeviceCookie() {
+  return OWNER_DEVICE_COOKIE + '=; Secure; SameSite=Lax; Path=/; Max-Age=0';
+}
+
 export const cookies = {
   stateName: STATE_COOKIE,
+  ownerDevice: ownerDeviceCookie,
+  clearOwnerDevice: clearOwnerDeviceCookie,
   state: stateCookie,
   clearState: clearStateCookie,
   session: sessionCookie,

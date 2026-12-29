@@ -16,7 +16,7 @@ sources:
     gmail_message_id: 1a298c64e65ced18
     gmail_thread_id: 1a298c64e65ced18
     url: https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition
-    date: 2026-12-21
+    date: "2026-12-21T13:24:22+00:00"
     type: newsletter
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
@@ -24,7 +24,7 @@ sources:
     gmail_message_id: 1a2a38f09a7617d0
     gmail_thread_id: 1a2a38f09a7617d0
     url: https://aibreakfast.beehiiv.com/p/openai-has-a-better-model-and-you-can-t-have-it
-    date: 2026-12-23
+    date: "2026-12-23T15:39:49+00:00"
     type: newsletter
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
@@ -32,7 +32,7 @@ sources:
     gmail_message_id: 1a2af61a9f501aae
     gmail_thread_id: 1a2af61a9f501aae
     url: https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice
-    date: 2026-12-25
+    date: "2026-12-25T22:45:42+00:00"
     type: newsletter
 ---
 

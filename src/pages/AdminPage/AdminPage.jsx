@@ -51,7 +51,42 @@ const WritingSection = () => (
         </ul>
         <p className={styles.text}>
           When you are signed in as smnuman, a compose icon (a square with a pen) appears in the header. Hover over it to open a short list of sections in the same order as the menu above, and pick one to start a new post straight in that section. On a touch screen, tapping the icon opens the same list. The list starts with a checkmark beside Today I learned and remembers the last section you picked, either from this list or from the Section dropdown on New post, for the rest of the browser session. Clicking the icon itself opens New post in that remembered section. Signing out clears the memory, so the checkmark goes back to Today I learned. A small pencil icon appears on each Blog post, Finding, Garden note,
-          review, and Today I learned entry. Click the pencil to open that item in the editor. Visitors never see the compose icon or the pencil. If you are signed out, go straight to <code>/write</code> or <code>/admin</code> and use <strong>Sign in with GitHub</strong>.
+          review, and Today I learned entry. Click the pencil to open that item in the editor. Visitors never see the compose icon or the pencil. If you are signed out, use the key icon in the header on a browser you have marked (see below), or go straight to <code>/write</code> or <code>/admin</code> and use <strong>Sign in with GitHub</strong>.
+        </p>
+      </Section>
+);
+
+const SignInSection = () => (
+      <Section title="Signing in on your own browsers">
+        <ul className={styles.list}>
+          <li>
+            Bookmark <code>https://numansyed.com/signin</code> on each Mac. Opening it marks that browser as yours and
+            starts <strong>Sign in with GitHub</strong>, then brings you back to the home page.
+          </li>
+          <li>
+            From then on that browser shows a small key icon beside the theme toggle while you are signed out. Click it
+            to sign in and come back to the page you were on. When you are signed in it becomes a person icon with a
+            green dot that opens this guide. Visitors never see either icon.
+          </li>
+          <li>
+            The mark is a plain cookie, <code>ns_owner_device</code>, that lasts a year. It only decides whether the
+            icon shows; the editor still needs your smnuman GitHub sign-in. To remove it from a browser, open
+            <code> /signin?forget=1</code>. Clearing the browser&apos;s cookies removes it too.
+          </li>
+        </ul>
+      </Section>
+);
+
+const SourceDatesSection = () => (
+      <Section title="Findings source dates">
+        <p className={styles.text}>
+          Each Findings source shows the email&apos;s date and time in the sender&apos;s own time, read from the
+          email&apos;s <code>Date:</code> header. When drafting, copy that header&apos;s time with its offset into the
+          source entry, in quotes, for example <code>date: "2026-12-25T17:45:00-05:00"</code>, or paste the header
+          itself, <code>date: "Thu, 25 Dec 2026 17:45:00 -0500"</code>. Add <code>zone: EST</code> only when the
+          header names the zone, such as a trailing <code>(EST)</code>; otherwise the label is <code>UTC−5</code>
+          style, or <code>UTC</code> for <code>+0000</code>. A time with no offset is shown as UTC, and an older plain
+          date such as <code>2026-12-18</code> shows the day only.
         </p>
       </Section>
 );
@@ -193,8 +228,10 @@ const AdminGuide = ({ signOut }) => {
 
         <ShortcutsSection signOut={signOut} />
         <WritingSection />
+        <SignInSection />
         <DraftsSection />
         <VisibilitySection />
+        <SourceDatesSection />
         <MovingSection />
         <EditorTipsSection />
         <MaintenanceSection />

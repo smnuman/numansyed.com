@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatSourceDate, sourceLabel, sourceType } from '../../data/findingSources';
+import { formatSourceDateTime, sourceLabel, sourceType } from '../../data/findingSources';
 import styles from './FindingSources.module.css';
 
 const FindingSources = ({ sources }) => {
@@ -11,7 +11,7 @@ const FindingSources = ({ sources }) => {
         {sources.map((source, index) => {
           const label = sourceLabel(source);
           const type = sourceType(source.type);
-          const date = formatSourceDate(source.date);
+          const date = formatSourceDateTime(source.date, source.zone);
           return (
             <li key={label + '-' + index} className={styles.sourceItem}>
               <abbr className={styles.typeTag} title={type.label} aria-label={type.label}>{type.short}</abbr>

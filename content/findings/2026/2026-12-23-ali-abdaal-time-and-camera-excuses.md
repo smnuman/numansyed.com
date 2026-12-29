@@ -16,14 +16,14 @@ sources:
     subject: Stop waiting for the right camera. Just start.
     gmail_message_id: 1a27e4e91e3b5244
     gmail_thread_id: 1a27e4e91e3b5244
-    date: 2026-12-16
+    date: "2026-12-16T10:03:27+00:00"
     type: newsletter
   - newsletter: Ali Abdaal (CreatorNotes)
     sender: ali@aliabdaal.com
     subject: How much time does YouTube actually take?
     gmail_message_id: 1a2a3a3153691eda
     gmail_thread_id: 1a2a3a3153691eda
-    date: 2026-12-23
+    date: "2026-12-23T16:01:43+00:00"
     type: newsletter
 ---
 

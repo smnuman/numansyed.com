@@ -16,7 +16,7 @@ sources:
     subject: "🐻 SoftwareEngineeringLinks | GitHub Sponsors paid out $60 of a $1,000 donation"
     gmail_message_id: 1a28b40cde03f87b
     gmail_thread_id: 1a28b40cde03f87b
-    date: 2026-12-18
+    date: "2026-12-18T22:23:29+00:00"
     type: newsletter
 ---
 

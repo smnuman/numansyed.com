@@ -172,10 +172,21 @@
   outline-offset: 2px;
 }
 
+.ownerGlyph {
+  position: relative;
+  display: inline-flex;
+}
+
+.ownerMenuItem {
+  display: none;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .ownerDot {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
+  right: -2px;
+  bottom: -2px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -339,6 +350,10 @@
   }
 
   .writeMenuMobile {
+    display: inline-flex;
+  }
+
+  .ownerMenuItem {
     display: inline-flex;
   }
 

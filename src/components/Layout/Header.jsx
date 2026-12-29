@@ -388,6 +388,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
             >
               About
             </Link>
+            <OwnerSignIn signedIn={signedIn} variant="menu" onNavigate={closeMenu} />
           </nav>
         </div>
 

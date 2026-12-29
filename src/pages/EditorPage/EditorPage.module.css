@@ -316,6 +316,17 @@
     flex: 1 1 calc(50% - var(--space-md));
   }
 
+  .bodyHeader {
+    flex-wrap: wrap;
+  }
+
+  .bodyHeaderRight {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+    padding-bottom: var(--space-sm);
+  }
+
   .titleInput {
     font-size: var(--text-3xl);
   }

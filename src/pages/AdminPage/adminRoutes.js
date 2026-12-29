@@ -10,6 +10,10 @@ const SETTINGS_PARTS = [
   { id: 'later', label: 'Coming later' },
 ];
 
+// Profile moved out of the admin panel to its own page at /profile.
+export const PROFILE_PATH = '/profile';
+const MOVED_PROFILE_PARTS = ['profile', 'site-info'];
+
 const GUIDE_PARTS = [
   { id: 'shortcuts', label: 'Quick shortcuts' },
   { id: 'writing', label: 'Writing and editing' },
@@ -50,6 +54,9 @@ export function adminLocation(pathname, search = '') {
   const entry = match && nav.find((item) => item.id === match[1]);
   if (!entry) return { redirect: '/admin' };
   if (!match[2]) return { tab: entry.id, part: entry.parts[0].id };
+  if (entry.id === 'settings' && MOVED_PROFILE_PARTS.includes(match[2])) {
+    return { redirect: PROFILE_PATH };
+  }
   if (!entry.parts.some((part) => part.id === match[2]) || (entry.id === 'review' && match[2] === 'all')) {
     return { redirect: adminHref(entry.id) };
   }

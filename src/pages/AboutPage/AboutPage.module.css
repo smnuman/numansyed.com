@@ -142,3 +142,18 @@
     text-align: left;
   }
 }
+
+.profileTagline {
+  font-family: var(--font-sans);
+  color: var(--color-text-secondary);
+}
+
+.connectList {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-md) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-family: var(--font-sans);
+}

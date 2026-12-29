@@ -22,6 +22,7 @@ import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import { lazyWithReload } from './components/ErrorBoundary/lazyWithReload';
 const EditorPage = lazyWithReload(() => import('./pages/EditorPage/EditorPage'));
 const AdminPage = lazyWithReload(() => import('./pages/AdminPage/AdminPage'));
+const ProfilePage = lazyWithReload(() => import('./pages/ProfilePage/ProfilePage'));
 
 import './App.css';
 
@@ -46,6 +47,7 @@ const AppRoutes = () => {
       <Route path="/edit/:slug" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
       <Route path="/drafts" element={<DraftsPage />} />
       <Route path="/admin/*" element={<AdminRoute />} />
+      <Route path="/profile" element={<Suspense fallback={adminFallback}><ProfilePage /></Suspense>} />
       <Route path="/garden" element={<GardenPage />} />
       <Route path="/garden/:slug" element={<GardenNotePage />} />
       <Route path="/findings" element={<FindingsPage />} />

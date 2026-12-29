@@ -5,7 +5,9 @@ import { blogPosts, popularPosts, allTopics } from '../../data/blogPosts';
 import styles from './BlogPage.module.css';
 
 const BlogPage = () => {
-  const showReadTime = useSiteConfig().display.readingTime;
+  const config = useSiteConfig();
+  const showReadTime = config.display.readingTime;
+  const authorName = config.site.title;
   const [searchParams] = useSearchParams();
   const topic = searchParams.get('topic');
   
@@ -31,7 +33,7 @@ const BlogPage = () => {
             filteredPosts.map((post) => (
               <article key={post.slug} className={styles.postItem}>
                 <div className={styles.postMeta}>
-                  <span className={styles.authorName}>Numan Syed</span>
+                  <span className={styles.authorName}>{authorName}</span>
                   <span className={styles.metaDot}>·</span>
                   <span className={styles.postDate}>{post.date}</span>
                   {showReadTime && <span className={styles.metaDot}>·</span>}
@@ -68,7 +70,7 @@ const BlogPage = () => {
 
       <aside className={styles.sidebar}>
         <div className={styles.sidebarSection}>
-          <h3 className={styles.sidebarTitle}>Popular on Numan Syed</h3>
+          <h3 className={styles.sidebarTitle}>Popular on {authorName}</h3>
           <ul className={styles.popularList}>
             {popularPosts.map((post, index) => (
               <li key={post.slug} className={styles.popularItem}>

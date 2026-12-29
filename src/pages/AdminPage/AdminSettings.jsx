@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { siteConfig } from '../../config/siteConfig';
 import { normalizeSiteConfig, validateSiteConfig } from '../../config/siteConfigSchema';
-import { DisplayCard, FindingsCard, LaterCard, SectionsCard, SiteCard, WritingCard } from './settingsCards';
+import { DisplayCard, FindingsCard, LaterCard, SectionsCard, SiteInfoCard, WritingCard } from './settingsCards';
 import styles from './AdminPanel.module.css';
 
 async function readJson(response) {
@@ -38,11 +38,11 @@ const CARDS = {
   sections: SectionsCard,
   display: DisplayCard,
   findings: FindingsCard,
-  site: SiteCard,
+  site: SiteInfoCard,
   later: LaterCard,
 };
 
-const AdminSettings = ({ part = 'writing', markSignedOut }) => {
+const AdminSettings = ({ part = 'writing', card, markSignedOut }) => {
   const [config, setConfig] = useState(null);
   const [savedJson, setSavedJson] = useState('');
   const [sha, setSha] = useState('');
@@ -108,7 +108,7 @@ const AdminSettings = ({ part = 'writing', markSignedOut }) => {
     }
   };
 
-  const Selected = CARDS[part] || WritingCard;
+  const Selected = card || CARDS[part] || WritingCard;
   return (
     <div className={styles.settings} data-settings-part={part}>
       <Selected config={config} set={set} />

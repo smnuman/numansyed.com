@@ -83,19 +83,36 @@ export const FindingsCard = ({ config, set }) => (
   </Card>
 );
 
-export const SiteCard = ({ config, set }) => {
+export const ProfileCard = ({ config, set }) => {
   const { site } = config;
   const field = (key) => (value) => set(['site', key], value);
   const social = (key) => (value) => set(['site', 'social', key], value);
   return (
-    <Card title="Site info">
-      <TextField label="Title" name="site.title" value={site.title} onChange={field('title')} hint="Header logo, home page heading, footer and avatar letter." />
+    <Card title="Profile" hint="Personal details shown on the site: name, tagline, bio, photo and social links. Used on the About page, the home page, the header, the footer and Blog author details.">
+      <TextField label="Name" name="site.title" value={site.title} onChange={field('title')} hint="Header logo, home page heading, footer brand and avatar letter." />
       <TextField label="Tagline" name="site.tagline" value={site.tagline} onChange={field('tagline')} hint="Shown in the footer." />
-      <TextField label="Home page intro" name="site.intro" value={site.intro} onChange={field('intro')} multiline />
-      <TextField label="Avatar image" name="site.avatarUrl" value={site.avatarUrl} onChange={field('avatarUrl')} placeholder="https://... or /avatar.jpg" hint="Leave empty to show the first letter of the title." />
+      <TextField label="Bio" name="site.intro" value={site.intro} onChange={field('intro')} multiline hint="Home page intro, About page intro and the author card under Blog posts." />
+      <TextField label="Avatar image" name="site.avatarUrl" value={site.avatarUrl} onChange={field('avatarUrl')} placeholder="https://... or /avatar.jpg" hint="Leave empty to show the first letter of the name." />
       <TextField label="GitHub link" name="site.social.github" value={site.social.github} onChange={social('github')} hint="Leave a link empty to hide it from the footer." />
       <TextField label="LinkedIn link" name="site.social.linkedin" value={site.social.linkedin} onChange={social('linkedin')} />
       <TextField label="Email" name="site.social.email" value={site.social.email} onChange={social('email')} />
+    </Card>
+  );
+};
+
+export const SiteInfoCard = ({ config, set }) => {
+  const info = config.siteInfo;
+  const field = (key) => (value) => set(['siteInfo', key], value);
+  return (
+    <Card title="Site info" hint="Settings for the website itself. They are written into the site when it rebuilds, about a minute after saving.">
+      <TextField label="Site title" name="siteInfo.title" value={info.title} onChange={field('title')} hint="Browser tab title and the title shown when a page is shared." />
+      <TextField label="Meta description" name="siteInfo.description" value={info.description} onChange={field('description')} multiline hint="Short summary for search results and link previews. Leave empty to omit it." />
+      <TextField label="Default share image" name="siteInfo.shareImage" value={info.shareImage} onChange={field('shareImage')} placeholder="https://... or /images/share.png" hint="Image shown when a link to the site is shared (og:image). A site path is turned into a full https://numansyed.com link. Leave empty for no image." />
+      <TextField label="Favicon" name="siteInfo.favicon" value={info.favicon} onChange={field('favicon')} placeholder="/favicon.svg" hint="Small icon in the browser tab. A site path or an https:// link to an SVG, PNG or ICO file. Leave empty to use /favicon.svg." />
+      <TextField label="Footer copyright line" name="siteInfo.copyright" value={info.copyright} onChange={field('copyright')} placeholder={'\u00a9 {year} ' + config.site.title + ' \u00b7 All rights reserved'} hint="Full copyright line in the footer, including the © sign if wanted. {year} is replaced with the current year. Leave empty to keep the current line." />
+      <TextField label="Site language" name="siteInfo.language" value={info.language} onChange={field('language')} placeholder="en" hint="Language code written on the page for browsers and search engines, such as en or bn." />
+      <ComingLater>RSS feed on or off: the site has no RSS feed yet.</ComingLater>
+      <ComingLater>Time zone: no site-wide time zone is used yet. Findings source dates keep the sender's own time zone.</ComingLater>
     </Card>
   );
 };

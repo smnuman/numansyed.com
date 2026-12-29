@@ -20,7 +20,60 @@ export const DEFAULT_SITE_CONFIG = Object.freeze({
     avatarUrl: '',
     social: { github: 'https://github.com', linkedin: 'https://linkedin.com', email: 'hello@numansyed.com' },
   },
+  siteInfo: {
+    title: 'Numan Syed',
+    description: 'Software engineer, writer, and chronic tinkerer.',
+    shareImage: '',
+    favicon: '/favicon.svg',
+    copyright: '',
+    language: 'en',
+  },
 });
+
+export const SITE_URL = 'https://numansyed.com';
+const LANGUAGE_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+const ASSET_PATH_RE = /^\/[\w./-]+\.(svg|png|ico|jpg|jpeg|webp|gif)$/i;
+const IMAGE_EXT_RE = /\.(svg|png|ico|jpg|jpeg|webp|gif)$/i;
+
+export function isAssetRef(value) {
+  if (ASSET_PATH_RE.test(value)) return true;
+  if (!isHttpsUrl(value)) return false;
+  try {
+    return IMAGE_EXT_RE.test(new URL(value).pathname);
+  } catch {
+    return false;
+  }
+}
+
+export function absoluteAssetUrl(value) {
+  return value.startsWith('/') ? SITE_URL + value : value;
+}
+
+function assetRef(value, fallback) {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  return isAssetRef(trimmed) ? trimmed.slice(0, 300) : fallback;
+}
+
+function language(value, fallback) {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  return LANGUAGE_RE.test(trimmed) ? trimmed : fallback;
+}
+
+function normalizeSiteInfo(input) {
+  const d = DEFAULT_SITE_CONFIG.siteInfo;
+  const info = isObject(input) ? input : {};
+  return {
+    title: text(info.title, d.title, 80) || d.title,
+    description: text(info.description, d.description, 300),
+    shareImage: assetRef(info.shareImage, d.shareImage),
+    favicon: assetRef(info.favicon, d.favicon) || d.favicon,
+    copyright: text(info.copyright, d.copyright, 200),
+    language: language(info.language, d.language),
+  };
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -106,6 +159,7 @@ export function normalizeSiteConfig(input) {
       defaultSourceType: pick(findings.defaultSourceType, SOURCE_TYPE_IDS, d.findings.defaultSourceType),
     },
     site: normalizeSite(raw.site),
+    siteInfo: normalizeSiteInfo(raw.siteInfo),
   };
 }
 
@@ -114,7 +168,15 @@ export function validateSiteConfig(input) {
   const errors = [];
   const site = isObject(input.site) ? input.site : {};
   const social = isObject(site.social) ? site.social : {};
-  if (typeof site.title === 'string' && !site.title.trim()) errors.push('Site title cannot be empty');
+  if (typeof site.title === 'string' && !site.title.trim()) errors.push('Profile name cannot be empty');
+  const info = isObject(input.siteInfo) ? input.siteInfo : {};
+  if (typeof info.title === 'string' && !info.title.trim()) errors.push('Site title cannot be empty');
+  for (const [key, label] of [['shareImage', 'Share image'], ['favicon', 'Favicon']]) {
+    const value = typeof info[key] === 'string' ? info[key].trim() : '';
+    if (value && !isAssetRef(value)) errors.push(label + ' must be an https:// link or a site path ending in an image file, such as /favicon.svg');
+  }
+  const lang = typeof info.language === 'string' ? info.language.trim() : '';
+  if (lang && !LANGUAGE_RE.test(lang)) errors.push('Site language must be a language code such as en or bn');
   for (const key of ['github', 'linkedin']) {
     const value = typeof social[key] === 'string' ? social[key].trim() : '';
     if (value && !isHttpsUrl(value)) errors.push(key === 'github' ? 'GitHub link must start with https://' : 'LinkedIn link must start with https://');

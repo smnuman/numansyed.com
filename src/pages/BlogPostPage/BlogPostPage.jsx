@@ -10,7 +10,14 @@ import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const BlogPostPage = () => {
-  const showReadTime = useSiteConfig().display.readingTime;
+  const config = useSiteConfig();
+  const showReadTime = config.display.readingTime;
+  const profile = config.site;
+  const authorFace = (className) => (
+    <div className={className}>
+      {profile.avatarUrl ? <img className={styles.authorPhoto} src={profile.avatarUrl} alt="" /> : profile.title.charAt(0).toUpperCase()}
+    </div>
+  );
   const { slug } = useParams();
   const post = getBlogPostBySlug(slug);
 
@@ -32,9 +39,9 @@ const BlogPostPage = () => {
           </h1>
           
           <div className={styles.authorBlock}>
-            <div className={styles.authorAvatar}>N</div>
+            {authorFace(styles.authorAvatar)}
             <div className={styles.authorInfo}>
-              <span className={styles.authorName}>{post.author}</span>
+              <span className={styles.authorName}>{profile.title}</span>
               <div className={styles.authorMeta}>
                 <span className={styles.publishDate}>{post.date}</span>
                 <span className={styles.metaDot}>·</span>
@@ -62,12 +69,10 @@ const BlogPostPage = () => {
           </div>
           
           <div className={styles.authorCard}>
-            <div className={styles.authorCardAvatar}>N</div>
+            {authorFace(styles.authorCardAvatar)}
             <div className={styles.authorCardInfo}>
-              <span className={styles.authorCardName}>Written by {post.author}</span>
-              <p className={styles.authorCardBio}>
-                Software engineer, writer, and chronic tinkerer. Writing about systems programming, developer tooling, and lessons from breaking things.
-              </p>
+              <span className={styles.authorCardName}>Written by {profile.title}</span>
+              {profile.intro && <p className={styles.authorCardBio}>{profile.intro}</p>}
             </div>
           </div>
 

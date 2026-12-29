@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sectionLabel } from '../EditorPage/editorSections';
-import { publishHref, reviewBadgeLabel } from '../../components/ReviewBadge/badgeLabels';
-import badgeStyles from '../../components/ReviewBadge/ReviewBadge.module.css';
+import { publishHref } from '../../components/ReviewBadge/badgeLabels';
 import styles from './AdminPanel.module.css';
 
 export function reviewItemHref(item) {
@@ -10,8 +9,11 @@ export function reviewItemHref(item) {
   return '/' + item.section + '/' + item.slug;
 }
 
-export const ReviewList = ({ items }) => {
-  if (!items.length) return <p className={styles.muted}>Nothing is waiting for review. Every post is public.</p>;
+export const ReviewList = ({ items, part = 'all' }) => {
+  if (!items.length) {
+    const text = part === 'all' ? 'Nothing is waiting for review. Every post is public.' : 'Nothing in ' + sectionLabel(part) + ' is waiting for review.';
+    return <p className={styles.muted}>{text}</p>;
+  }
   return (
     <ul className={styles.queue}>
       {items.map((item) => (
@@ -21,7 +23,6 @@ export const ReviewList = ({ items }) => {
             <span className={styles.queueMeta}>
               <span className={styles.sectionTag}>{sectionLabel(item.section)}</span>
               <span>{item.displayDate || item.date}</span>
-              <span className={badgeStyles.badge + ' ' + badgeStyles[item.visibility]}>{reviewBadgeLabel(item.visibility)}</span>
             </span>
           </div>
           <Link to={publishHref(item.section, item.slug)} className={styles.publishButton} data-publish-link="">Publish</Link>
@@ -31,7 +32,7 @@ export const ReviewList = ({ items }) => {
   );
 };
 
-const ReviewQueue = ({ markSignedOut }) => {
+const ReviewQueue = ({ part = 'all', markSignedOut }) => {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
 
@@ -58,14 +59,14 @@ const ReviewQueue = ({ markSignedOut }) => {
 
   return (
     <section className={styles.card}>
-      <h2 className={styles.cardTitle}>Review queue</h2>
+      <h2 className={styles.cardTitle}>{part === 'all' ? 'Review queue' : 'Review queue: ' + sectionLabel(part)}</h2>
       <p className={styles.cardHint}>
         Unlisted and private posts across all sections. Publish opens the post in the editor with Visibility set to
         Public; clicking Publish there makes it public.
       </p>
       {error && <p className={styles.statusError} role="status">{error}</p>}
       {!error && !items && <p className={styles.muted}>Loading...</p>}
-      {items && <ReviewList items={items} />}
+      {items && <ReviewList part={part} items={part === 'all' ? items : items.filter((item) => item.section === part)} />}
     </section>
   );
 };

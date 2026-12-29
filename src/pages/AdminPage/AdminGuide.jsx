@@ -208,19 +208,26 @@ const StyleSection = () => (
   </Section>
 );
 
-const AdminGuide = ({ signOut }) => (
-  <div data-admin-guide="">
-    <ShortcutsSection signOut={signOut} />
-    <WritingSection />
-    <SignInSection />
-    <DraftsSection />
-    <VisibilitySection />
-    <SourceDatesSection />
-    <MovingSection />
-    <EditorTipsSection />
-    <MaintenanceSection />
-    <StyleSection />
-  </div>
-);
+const GUIDE_SECTIONS = {
+  shortcuts: ShortcutsSection,
+  writing: WritingSection,
+  'signing-in': SignInSection,
+  publish: DraftsSection,
+  visibility: VisibilitySection,
+  'source-dates': SourceDatesSection,
+  moving: MovingSection,
+  'editor-tips': EditorTipsSection,
+  maintenance: MaintenanceSection,
+  style: StyleSection,
+};
+
+const AdminGuide = ({ part = 'shortcuts', signOut }) => {
+  const Selected = GUIDE_SECTIONS[part] || ShortcutsSection;
+  return (
+    <div className={styles.guideCard} data-admin-guide={part}>
+      <Selected signOut={signOut} />
+    </div>
+  );
+};
 
 export default AdminGuide;

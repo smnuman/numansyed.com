@@ -1,60 +1,63 @@
 import React, { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import EditorAuthGate from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
+import { useSiteConfig } from '../../config/siteConfig';
 import AdminGuide from './AdminGuide';
+import AdminNav from './AdminNav';
 import AdminSettings from './AdminSettings';
 import ReviewQueue from './ReviewQueue';
+import { adminLocation, adminNav } from './adminRoutes';
 import styles from './AdminPage.module.css';
 import panel from './AdminPanel.module.css';
 
 export const ADMIN_INTRO = 'Private hub for writing, editing and managing numansyed.com. Visible only to signed-in site owners.';
 
-const TABS = [
-  { id: 'settings', label: 'Settings' },
-  { id: 'review', label: 'Review queue' },
-  { id: 'guide', label: 'Guide' },
-];
-
-export function adminTab(value) {
-  return TABS.some((tab) => tab.id === value) ? value : 'settings';
-}
-
-export const AdminPanel = ({ tab, onTab, signOut, markSignedOut }) => (
-  <div className={styles.adminPage}>
-    <div className={panel.wideContainer}>
-      <header className={styles.header}>
-        <h1 className={styles.heading}>Admin</h1>
-        <p className={styles.intro}>{ADMIN_INTRO}</p>
-      </header>
-      <div className={panel.tabs} role="tablist" aria-label="Admin sections">
-        {TABS.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? panel.tabActive : panel.tab} onClick={() => onTab(item.id)} data-admin-tab={item.id}>
-            {item.label}
-          </button>
-        ))}
+export const AdminPanel = ({ tab, part, order, signOut, markSignedOut }) => {
+  const nav = adminNav(order);
+  return (
+    <div className={styles.adminPage}>
+      <div className={panel.wideContainer}>
+        <header className={styles.header}>
+          <h1 className={styles.heading}>Admin</h1>
+          <p className={styles.intro}>{ADMIN_INTRO}</p>
+        </header>
+        <div className={panel.layout}>
+          <AdminNav nav={nav} tab={tab} part={part} />
+          <div className={panel.content} data-admin-content={tab + '/' + part}>
+            {tab === 'settings' && <AdminSettings part={part} markSignedOut={markSignedOut} />}
+            {tab === 'review' && <ReviewQueue part={part} markSignedOut={markSignedOut} />}
+            {tab === 'guide' && <AdminGuide part={part} signOut={signOut} />}
+          </div>
+        </div>
       </div>
-      {tab === 'settings' && <AdminSettings markSignedOut={markSignedOut} />}
-      {tab === 'review' && <ReviewQueue markSignedOut={markSignedOut} />}
-      {tab === 'guide' && <AdminGuide signOut={signOut} />}
     </div>
-  </div>
-);
+  );
+};
 
 const AdminPage = () => {
   const { auth, signOut, markSignedOut } = useEditorAuth();
-  const [params, setParams] = useSearchParams();
-  const tab = adminTab(params.get('tab'));
+  const { pathname, search } = useLocation();
+  const config = useSiteConfig();
+  const place = adminLocation(pathname, search);
 
   useEffect(() => {
     document.title = 'Admin | Numan Syed';
   }, []);
 
+  if (place.redirect) return <Navigate to={place.redirect} replace />;
   if (auth !== 'signed-in') {
     return <EditorAuthGate auth={auth} title="Admin" />;
   }
-  const onTab = (id) => setParams(id === 'settings' ? {} : { tab: id }, { replace: true });
-  return <AdminPanel tab={tab} onTab={onTab} signOut={signOut} markSignedOut={markSignedOut} />;
+  return (
+    <AdminPanel
+      tab={place.tab}
+      part={place.part}
+      order={config.sections.order}
+      signOut={signOut}
+      markSignedOut={markSignedOut}
+    />
+  );
 };
 
 export default AdminPage;

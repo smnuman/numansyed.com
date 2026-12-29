@@ -30,7 +30,7 @@ const adminFallback = <p style={{ padding: '48px 24px', textAlign: 'center' }}>L
 
 const AdminRoute = () => {
   const { pathname } = useLocation();
-  if (pathname !== '/admin') return <Navigate to="/admin" replace />;
+  if (!/^\/admin(\/|$)/.test(pathname)) return <Navigate to="/admin" replace />;
   return <Suspense fallback={adminFallback}><AdminPage /></Suspense>;
 };
 
@@ -45,7 +45,7 @@ const AppRoutes = () => {
       <Route path="/edit/:section/:slug" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
       <Route path="/edit/:slug" element={<Suspense fallback={editorFallback}><EditorPage /></Suspense>} />
       <Route path="/drafts" element={<DraftsPage />} />
-      <Route path="/admin" element={<AdminRoute />} />
+      <Route path="/admin/*" element={<AdminRoute />} />
       <Route path="/garden" element={<GardenPage />} />
       <Route path="/garden/:slug" element={<GardenNotePage />} />
       <Route path="/findings" element={<FindingsPage />} />

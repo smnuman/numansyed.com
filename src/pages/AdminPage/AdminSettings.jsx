@@ -33,7 +33,16 @@ const SaveBar = ({ dirty, status, onSave }) => (
   </div>
 );
 
-const AdminSettings = ({ markSignedOut }) => {
+const CARDS = {
+  writing: WritingCard,
+  sections: SectionsCard,
+  display: DisplayCard,
+  findings: FindingsCard,
+  site: SiteCard,
+  later: LaterCard,
+};
+
+const AdminSettings = ({ part = 'writing', markSignedOut }) => {
   const [config, setConfig] = useState(null);
   const [savedJson, setSavedJson] = useState('');
   const [sha, setSha] = useState('');
@@ -99,18 +108,11 @@ const AdminSettings = ({ markSignedOut }) => {
     }
   };
 
-  const props = { config, set };
+  const Selected = CARDS[part] || WritingCard;
   return (
-    <div className={styles.settings}>
-      <div className={styles.grid}>
-        <WritingCard {...props} />
-        <SectionsCard {...props} />
-        <DisplayCard {...props} />
-        <FindingsCard {...props} />
-        <SiteCard {...props} />
-        <LaterCard />
-      </div>
-      <SaveBar dirty={dirty} status={status} onSave={save} />
+    <div className={styles.settings} data-settings-part={part}>
+      <Selected config={config} set={set} />
+      {part !== 'later' && <SaveBar dirty={dirty} status={status} onSave={save} />}
     </div>
   );
 };

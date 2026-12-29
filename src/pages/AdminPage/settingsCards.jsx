@@ -101,7 +101,7 @@ export const SiteCard = ({ config, set }) => {
 };
 
 export const LaterCard = () => (
-  <Card title="Planned">
+  <Card title="Coming later">
     <ComingLater>Scheduled posts: a list of posts set to go public at a later time, once scheduling exists.</ComingLater>
   </Card>
 );

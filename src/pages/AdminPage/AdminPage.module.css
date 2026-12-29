@@ -163,3 +163,8 @@ kbd {
   gap: var(--space-sm);
   margin-bottom: var(--space-md);
 }
+
+.guideCard .section {
+  padding-top: 0;
+  border-bottom: none;
+}

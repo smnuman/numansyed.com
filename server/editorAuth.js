@@ -5,6 +5,7 @@ const RETURN_TO_EDIT_RE = new RegExp('^/edit/' + SLUG_PART + '$');
 const RETURN_TO_SECTION_EDIT_RE = new RegExp('^/edit/' + SECTION_RE + '/' + SLUG_PART + '(?:\\?visibility=(?:public|unlisted|private))?$');
 const RETURN_TO_WRITE_RE = new RegExp('^/write(?:\\?section=' + SECTION_RE + ')?$');
 const RETURN_TO_SITE_RE = new RegExp('^/(?:(?:' + SECTION_RE + ')(?:/' + SLUG_PART + ')?|about)?$');
+const RETURN_TO_ADMIN_RE = /^\/admin\/(settings|review|guide)(\/[a-z]+(-[a-z]+)*)?$/;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const TOKEN_PART_RE = /^[A-Za-z0-9_-]+$/;
 const STATE_TTL_S = 600;
@@ -50,6 +51,7 @@ export function validateReturnTo(value, fallback = DEFAULT_RETURN_TO) {
   if (CONTROL_CHAR_RE.test(value) || value.length > 200) return fallback;
   if (RETURN_TO_SITE_RE.test(value)) return value;
   if (value === '/drafts' || value === '/admin' || value === '/admin?tab=review' || value === '/admin?tab=guide') return value;
+  if (RETURN_TO_ADMIN_RE.test(value)) return value;
   if (RETURN_TO_WRITE_RE.test(value)) return value;
   if (RETURN_TO_EDIT_RE.test(value) || RETURN_TO_SECTION_EDIT_RE.test(value)) return value;
   return fallback;

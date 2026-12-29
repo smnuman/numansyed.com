@@ -49,17 +49,19 @@ export const SectionsCard = ({ config, set }) => {
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' up'} disabled={index === 0} onClick={() => set(['sections', 'order'], move(order, index, -1))}>&uarr;</button>
             <button type="button" className={styles.iconButton} aria-label={'Move ' + sectionLabel(id) + ' down'} disabled={index === order.length - 1} onClick={() => set(['sections', 'order'], move(order, index, 1))}>&darr;</button>
           </span>
-          <span className={styles.sectionName}>{sectionLabel(id)}</span>
+          <span className={styles.sectionText}>
+            <span className={styles.sectionName}>{sectionLabel(id)}</span>
+            {COMMENT_SECTIONS.includes(id) && (
+              <label className={styles.subToggle}>
+                <span>Comments</span>
+                <input type="checkbox" role="switch" className={styles.switchSmall} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
+              </label>
+            )}
+          </span>
           <label className={styles.inlineToggle}>
             <input type="checkbox" role="switch" className={styles.switch} checked={enabled[id]} onChange={(e) => set(['sections', 'enabled', id], e.target.checked)} data-setting={'sections.enabled.' + id} />
             <span>Shown</span>
           </label>
-          {COMMENT_SECTIONS.includes(id) ? (
-            <label className={styles.inlineToggle}>
-              <input type="checkbox" role="switch" className={styles.switch} checked={comments[id]} onChange={(e) => set(['sections', 'comments', id], e.target.checked)} data-setting={'sections.comments.' + id} />
-              <span>Comments</span>
-            </label>
-          ) : <span className={styles.inlineToggle} aria-hidden="true" />}
         </div>
       ))}
     </Card>
@@ -101,7 +103,7 @@ export const SiteCard = ({ config, set }) => {
 };
 
 export const LaterCard = () => (
-  <Card title="Planned">
+  <Card title="Coming later">
     <ComingLater>Scheduled posts: a list of posts set to go public at a later time, once scheduling exists.</ComingLater>
   </Card>
 );

@@ -10,7 +10,9 @@ import { requestedVisibilityChange, pendingVisibilityText } from './visibilityRe
 import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection, VISIBILITY_OPTIONS, normalizeVisibility } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
 import { useSiteConfig } from '../../config/siteConfig';
-import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
+import { defaultEditorMode, hasUnsupportedRichSyntax, richModeNote } from '../../components/RichEditor/markdownCodec';
+import { getFindingBySlug } from '../../data/findings';
+import findingStyles from '../FindingDetailPage/FindingDetailPage.module.css';
 import { findingNiches } from '../../data/findings';
 import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
 
@@ -79,6 +81,26 @@ async function readJson(response) {
   } catch {
     return {};
   }
+}
+
+function countFigures(body) {
+  return ((body || '').match(/<figure\b/gi) || []).length;
+}
+
+function figureLossText(before, after, draft) {
+  const action = draft ? 'Remove pictures and save' : 'Remove pictures and publish';
+  return 'Not saved: this change drops ' + (before - after) + ' of the ' + before + ' <figure> pictures the post had when it was opened. '
+    + 'To keep them, restore the picture markup in Markdown mode or reload the post to discard the change. '
+    + 'To remove them on purpose, choose "' + action + '".';
+}
+
+function badgeText(saved, versions, visibility) {
+  let base = 'New post';
+  if (versions.hasDraftEdit) base = 'Draft edit (live post unchanged)';
+  else if (saved.exists) base = saved.draft ? 'Draft' : 'Published';
+  if (base === 'Published' && visibility === 'unlisted') return 'Published · Unlisted';
+  if (base === 'Published' && visibility === 'private') return 'Published · Private';
+  return base;
 }
 
 function versionsFrom(data) {
@@ -192,9 +214,65 @@ const MarkdownToolbar = ({ onAction, disabled }) => (
   </div>
 );
 
-const LivePreview = ({ form, readTime, displayDateText }) => {
+const FindingPreview = ({ form, html, displayDateText, headerImage }) => {
+  const tags = form.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+  const image = headerImage && headerImage.image ? headerImage : null;
+  return (
+    <div className={styles.previewFrame}>
+      <p className={styles.previewNote}>Live preview, shown the way the post appears in Findings.</p>
+      <article className={findingStyles.storyContent}>
+        <header className={findingStyles.storyHeader}>
+          <h1 className={findingStyles.storyTitle}>{form.title || 'Untitled post'}</h1>
+          <div className={findingStyles.metaLine}>
+            <span>{displayDateText}</span>
+          </div>
+        </header>
+
+        {image && (
+          <figure className={findingStyles.headerFigure}>
+            <img
+              className={image.imageDark ? findingStyles.themeLight : undefined}
+              src={image.image}
+              alt={image.imageAlt}
+              width="1400"
+              height="720"
+              decoding="async"
+            />
+            {image.imageDark && (
+              <img
+                className={findingStyles.themeDark}
+                src={image.imageDark}
+                alt={image.imageAlt}
+                width="1400"
+                height="720"
+                decoding="async"
+              />
+            )}
+          </figure>
+        )}
+
+        <div className={findingStyles.storyBody} dangerouslySetInnerHTML={{ __html: html }} />
+
+        <footer className={findingStyles.storyFooter}>
+          {tags.length > 0 && (
+            <div className={findingStyles.tagsSection}>
+              {tags.map((tag) => (
+                <span key={tag} className={findingStyles.tag}>{tag}</span>
+              ))}
+            </div>
+          )}
+        </footer>
+      </article>
+    </div>
+  );
+};
+
+const LivePreview = ({ form, readTime, displayDateText, headerImage }) => {
   const html = form.format === 'html' ? form.body : marked.parse(form.body);
   const tags = form.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+  if (form.section === 'findings') {
+    return <FindingPreview form={form} html={html} displayDateText={displayDateText} headerImage={headerImage} />;
+  }
   return (
     <div className={styles.previewFrame}>
       <p className={styles.previewNote}>Live preview, shown the way the post appears on the blog.</p>
@@ -247,6 +325,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   const modeChosen = useRef(false);
   const bodyRef = useRef(null);
   const pendingSelection = useRef(null);
+  const loadedFigures = useRef(0);
 
   useEffect(() => {
     document.title = editing ? 'Edit post | Numan Syed' : 'Write | Numan Syed';
@@ -284,6 +363,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           setStatus({ kind: 'info', text: pendingVisibilityText(pendingVisibility) });
         }
         setForm(loaded);
+        loadedFigures.current = countFigures(loaded.body);
         setCreatingNiche(false);
         setNewNiche('');
         if (!modeChosen.current) setMode(defaultEditorMode(loaded.format, loaded.body));
@@ -371,11 +451,20 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
     return '';
   };
 
-  const save = (draft) => async (event) => {
+  const save = (draft) => (event) => {
     event.preventDefault();
+    submit(draft, false);
+  };
+
+  const submit = async (draft, allowFigureLoss) => {
     const problem = validate();
     if (problem) {
       setStatus({ kind: 'error', text: problem });
+      return;
+    }
+    const figures = countFigures(form.body);
+    if (!allowFigureLoss && figures < loadedFigures.current) {
+      setStatus({ kind: 'error', figureLoss: { draft }, text: figureLossText(loadedFigures.current, figures, draft) });
       return;
     }
     setSaving(draft ? 'draft' : 'publish');
@@ -422,6 +511,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
       }
       setVersions(versionsFrom(data));
       setSaved((prev) => ({ ...prev, exists: true, draft }));
+      loadedFigures.current = figures;
       const moved = !draft && editing && form.section !== sourceSection;
       setStatus({
         kind: 'success',
@@ -454,35 +544,67 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   }
 
   const htmlPost = form.format === 'html';
-  const richMode = mode === 'rich' && !htmlPost;
+  const richBlocked = hasUnsupportedRichSyntax(form.body);
+  const richMode = mode === 'rich' && !htmlPost && !richBlocked;
+  const richDisabledNote = richBlocked && !htmlPost
+    ? 'Rich mode is off for this post because it uses raw HTML, a table, or a task list, which Rich mode would rewrite.'
+    : '';
   const modeNote = richMode ? '' : richModeNote(form.format, form.body);
   const chooseMode = (next) => {
+    if (next === 'rich' && richBlocked) return;
     modeChosen.current = true;
     setMode(next);
   };
   const busy = Boolean(saving) || (editing && !versions.liveSha && !versions.draftSha);
   const sectionChanged = editing && saved.exists && form.section !== sourceSection;
-  let badge = 'New post';
-  if (versions.hasDraftEdit) badge = 'Draft edit (live post unchanged)';
-  else if (saved.exists) badge = saved.draft ? 'Draft' : 'Published';
+  const badge = badgeText(saved, versions, form.visibility);
 
   return (
     <div className={styles.editorPage}>
       <form className={tab === 'preview' ? styles.editorWide : styles.editor} onSubmit={save(false)}>
-        <div className={styles.topBar}>
-          <div className={styles.titleGroup}>
-            <h1 className={styles.heading}>{editing ? 'Edit post' : 'Write a post'}</h1>
-            <span className={(saved.exists && saved.draft) || versions.hasDraftEdit ? styles.badgeDraft : styles.badge}>{badge}</span>
+        <div className={styles.pageHeader}>
+          <div className={styles.topBar}>
+            <div className={styles.titleGroup}>
+              <h1 className={styles.heading}>{editing ? 'Edit post' : 'Write a post'}</h1>
+              <span className={(saved.exists && saved.draft) || versions.hasDraftEdit ? styles.badgeDraft : styles.badge}>{badge}</span>
+            </div>
+            <div className={styles.actions}>
+              <Link to="/drafts" className={styles.draftsLink}>Drafts</Link>
+              <SignOutButton onSignOut={signOut} />
+              <button type="button" className={styles.draftButton} onClick={save(true)} disabled={busy}>
+                {saving === 'draft' ? 'Saving...' : 'Save Draft'}
+              </button>
+              <button type="submit" className={styles.saveButton} disabled={busy}>
+                {saving === 'publish' ? 'Publishing...' : 'Publish'}
+              </button>
+            </div>
           </div>
-          <div className={styles.actions}>
-            <Link to="/drafts" className={styles.draftsLink}>Drafts</Link>
-            <SignOutButton onSignOut={signOut} />
-            <button type="button" className={styles.draftButton} onClick={save(true)} disabled={busy}>
-              {saving === 'draft' ? 'Saving...' : 'Save Draft'}
-            </button>
-            <button type="submit" className={styles.saveButton} disabled={busy}>
-              {saving === 'publish' ? 'Publishing...' : 'Publish'}
-            </button>
+
+          <div className={styles.row + ' ' + styles.headerRow}>
+            <label className={styles.field}>
+              <span className={styles.label}>Section</span>
+              <select className={styles.input} value={form.section} onChange={update('section')}>
+                {SECTIONS.map((section) => (
+                  <option key={section.id} value={section.id}>{section.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Slug</span>
+              <input className={styles.input} type="text" value={form.slug} onChange={update('slug')} placeholder="post-slug" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Date</span>
+              <input className={styles.input} type="date" value={form.date} onChange={update('date')} />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Visibility</span>
+              <select className={styles.input} value={form.visibility} onChange={update('visibility')}>
+                {VISIBILITY_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            </label>
           </div>
         </div>
 
@@ -497,33 +619,6 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           />
         </label>
 
-        <div className={styles.row}>
-          <label className={styles.field}>
-            <span className={styles.label}>Section</span>
-            <select className={styles.input} value={form.section} onChange={update('section')}>
-              {SECTIONS.map((section) => (
-                <option key={section.id} value={section.id}>{section.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.field}>
-            <span className={styles.label}>Slug</span>
-            <input className={styles.input} type="text" value={form.slug} onChange={update('slug')} placeholder="post-slug" />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.label}>Date</span>
-            <input className={styles.input} type="date" value={form.date} onChange={update('date')} />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.label}>Visibility</span>
-            <select className={styles.input} value={form.visibility} onChange={update('visibility')}>
-              {VISIBILITY_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>{option.label}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-
         {sectionChanged && (
           <p className={styles.moveNote}>
             This post is in {sectionLabel(sourceSection)}. Publish moves it to {sectionLabel(form.section)}.
@@ -535,13 +630,6 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           <label className={styles.field}>
             <span className={styles.label}>Excerpt</span>
             <textarea className={styles.excerptInput} rows={2} value={form.excerpt} onChange={update('excerpt')} />
-          </label>
-        )}
-
-        {form.section !== 'reviews' && (
-          <label className={styles.field}>
-            <span className={styles.label}>Tags (comma-separated)</span>
-            <input className={styles.input} type="text" value={form.tags} onChange={update('tags')} placeholder="Git, GitHub" />
           </label>
         )}
 
@@ -561,26 +649,6 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               <option value="evergreen">Evergreen</option>
             </select>
           </label>
-        )}
-
-        {form.section === 'findings' && (
-          <div className={styles.row}>
-            <NicheField
-              niche={form.niche}
-              creating={creatingNiche}
-              newNiche={newNiche}
-              onSelect={selectNiche}
-              onNewNiche={setNewNiche}
-            />
-            <label className={styles.field}>
-              <span className={styles.label}>Source</span>
-              <input className={styles.input} type="text" value={form.source} onChange={update('source')} placeholder="Newsletter name" />
-            </label>
-            <label className={styles.field}>
-              <span className={styles.label}>Source URL</span>
-              <input className={styles.input} type="url" value={form.sourceUrl} onChange={update('sourceUrl')} placeholder="https://" />
-            </label>
-          </div>
         )}
 
         {form.section === 'reviews' && (
@@ -621,15 +689,18 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             <span className={styles.formatNote}>{htmlPost ? 'HTML body' : (form.format === 'text' ? 'Plain text body' : 'Markdown body')}</span>
             {tab === 'write' && (
               <div className={styles.modeToggle} role="group" aria-label="Editor mode">
-                <button
-                  type="button"
-                  className={richMode ? styles.modeActive : styles.modeButton}
-                  aria-pressed={richMode}
-                  disabled={htmlPost}
-                  onClick={() => chooseMode('rich')}
-                >
-                  Rich
-                </button>
+                <span className={styles.modeWrap} title={richDisabledNote || undefined}>
+                  <button
+                    type="button"
+                    className={richMode ? styles.modeActive : styles.modeButton}
+                    aria-pressed={richMode}
+                    disabled={htmlPost || richBlocked}
+                    title={richDisabledNote || undefined}
+                    onClick={() => chooseMode('rich')}
+                  >
+                    Rich
+                  </button>
+                </span>
                 <button
                   type="button"
                   className={richMode ? styles.modeButton : styles.modeActive}
@@ -668,12 +739,56 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             />
           </div>
         ) : (
-          <LivePreview form={form} readTime={previewReadTime} displayDateText={displayDate(form.date)} />
+          <LivePreview
+            form={form}
+            readTime={previewReadTime}
+            displayDateText={displayDate(form.date)}
+            headerImage={form.section === 'findings' ? getFindingBySlug(routeSlug) : null}
+          />
+        )}
+
+        {form.section !== 'reviews' && (
+          <label className={styles.field}>
+            <span className={styles.label}>Tags (comma-separated)</span>
+            <input className={styles.input} type="text" value={form.tags} onChange={update('tags')} placeholder="Git, GitHub" />
+          </label>
+        )}
+
+        {form.section === 'findings' && (
+          <div className={styles.row}>
+            <NicheField
+              niche={form.niche}
+              creating={creatingNiche}
+              newNiche={newNiche}
+              onSelect={selectNiche}
+              onNewNiche={setNewNiche}
+            />
+            <label className={styles.field}>
+              <span className={styles.label}>Source</span>
+              <input className={styles.input} type="text" value={form.source} onChange={update('source')} placeholder="Newsletter name" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Source URL</span>
+              <input className={styles.input} type="url" value={form.sourceUrl} onChange={update('sourceUrl')} placeholder="https://" />
+            </label>
+          </div>
         )}
 
         {status && (
           <div className={status.kind === 'error' ? styles.statusError : styles.status} role="status">
             <p>{status.text}</p>
+            {status.figureLoss && (
+              <p>
+                <button
+                  type="button"
+                  className={styles.draftButton}
+                  disabled={busy}
+                  onClick={() => submit(status.figureLoss.draft, true)}
+                >
+                  {status.figureLoss.draft ? 'Remove pictures and save' : 'Remove pictures and publish'}
+                </button>
+              </p>
+            )}
             {status.kind === 'success' && (
               <p>
                 {status.commitUrl && (

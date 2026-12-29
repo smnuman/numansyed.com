@@ -13,6 +13,8 @@ import { useSiteConfig } from '../../config/siteConfig';
 import { defaultEditorMode, hasUnsupportedRichSyntax, richModeNote } from '../../components/RichEditor/markdownCodec';
 import { getFindingBySlug } from '../../data/findings';
 import { readTimeText } from '../../data/readTime';
+import { previewKey, previewWindowName, writePreview } from '../PreviewPage/previewEntry';
+import { MetaFold, MetaSummary, useMetaFold } from './MetaFold';
 import findingStyles from '../FindingDetailPage/FindingDetailPage.module.css';
 import { findingNiches } from '../../data/findings';
 import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
@@ -434,21 +436,36 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
     if (key === 'section' && !editing) rememberWriteSection(value);
   };
 
+  const meta = useMetaFold(editing);
+
+  const openPreview = () => {
+    const key = previewKey(editing ? sourceSection : form.section, editing ? routeSlug : '');
+    const existing = form.section === 'findings' && editing ? getFindingBySlug(routeSlug) : null;
+    writePreview(key, {
+      ...form,
+      sources: existing?.sources || [],
+      image: existing?.image || '',
+      imageDark: existing?.imageDark || '',
+      imageAlt: existing?.imageAlt || '',
+    });
+    window.open('/preview?key=' + encodeURIComponent(key), previewWindowName(key));
+  };
+
   const previewReadTime = useMemo(() => readTimeText(form.body, form.format), [form.body, form.format]);
 
   const validate = () => {
-    if (!form.title.trim()) return 'Add a title before saving.';
-    if (!SLUG_RE.test(form.slug)) return 'Slug must use lowercase letters, numbers, and single hyphens.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) return 'Date must be YYYY-MM-DD.';
-    if (!form.body.trim()) return 'Write something in the body before saving.';
+    if (!form.title.trim()) return { text: 'Add a title before saving.', field: 'post-title' };
+    if (!SLUG_RE.test(form.slug)) return { text: 'Slug must use lowercase letters, numbers, and single hyphens.', field: 'meta-slug' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) return { text: 'Date must be YYYY-MM-DD.', field: 'meta-date' };
+    if (!form.body.trim()) return { text: 'Write something in the body before saving.', field: '' };
     if (form.section === 'reviews') {
       const rating = Number(form.rating);
-      if (!Number.isFinite(rating) || rating < 0 || rating > 5) return 'Rating must be a number from 0 to 5.';
+      if (!Number.isFinite(rating) || rating < 0 || rating > 5) return { text: 'Rating must be a number from 0 to 5.', field: 'meta-rating' };
     }
     if (form.section === 'findings' && form.sourceUrl.trim() && !/^https?:\/\/\S+$/.test(form.sourceUrl.trim())) {
-      return 'Source URL must start with http:// or https://.';
+      return { text: 'Source URL must start with http:// or https://.', field: 'meta-source-url' };
     }
-    return '';
+    return null;
   };
 
   const save = (draft) => (event) => {
@@ -459,7 +476,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   const submit = async (draft, allowFigureLoss) => {
     const problem = validate();
     if (problem) {
-      setStatus({ kind: 'error', text: problem });
+      setStatus({ kind: 'error', text: problem.text });
+      if (problem.field) meta.reveal(problem.field);
       return;
     }
     const figures = countFigures(form.body);
@@ -568,6 +586,9 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               <span className={badge.published ? styles.badge : styles.badgeDraft} title={badge.note} data-editor-badge>{badge.text}</span>
             </div>
             <div className={styles.actions}>
+              <button type="button" className={styles.draftButton} onClick={openPreview} data-open-preview title="Open this version in a new tab, as visitors would see it. Nothing is saved.">
+                Preview
+              </button>
               <button type="button" className={styles.draftButton} onClick={save(true)} disabled={busy}>
                 {saving === 'draft' ? 'Saving...' : 'Save Draft'}
               </button>
@@ -577,6 +598,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             </div>
           </div>
 
+          {!meta.open && <MetaSummary form={form} onOpen={meta.toggle} />}
+          <MetaFold id="meta-header" open={meta.open}>
           <div className={styles.row + ' ' + styles.headerRow}>
             <label className={styles.field}>
               <span className={styles.label}>Section</span>
@@ -588,11 +611,11 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Slug</span>
-              <input className={styles.input} type="text" value={form.slug} onChange={update('slug')} placeholder="post-slug" />
+              <input id="meta-slug" className={styles.input} type="text" value={form.slug} onChange={update('slug')} placeholder="post-slug" />
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Date</span>
-              <input className={styles.input} type="date" value={form.date} onChange={update('date')} />
+              <input id="meta-date" className={styles.input} type="date" value={form.date} onChange={update('date')} />
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Visibility</span>
@@ -603,18 +626,35 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               </select>
             </label>
           </div>
+          </MetaFold>
         </div>
 
-        <label className={styles.field}>
-          <span className={styles.label}>Title</span>
+        <div className={styles.field}>
+          <div className={styles.titleLabelRow}>
+            <label className={styles.label} htmlFor="post-title">Title</label>
+            <button
+              type="button"
+              className={styles.metaToggle}
+              aria-expanded={meta.open}
+              aria-controls="meta-header meta-top meta-bottom"
+              onClick={meta.toggle}
+              data-meta-toggle
+            >
+              {meta.open ? 'Hide meta' : 'Edit meta'}
+              <svg className={meta.open ? styles.chevronUp : styles.chevron} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-chevron={meta.open ? 'up' : 'down'}>
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
           <input
+            id="post-title"
             className={styles.titleInput}
             type="text"
             value={form.title}
             onChange={update('title')}
             placeholder="Title"
           />
-        </label>
+        </div>
 
         {sectionChanged && (
           <p className={styles.moveNote}>
@@ -623,6 +663,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           </p>
         )}
 
+        <MetaFold id="meta-top" open={meta.open}>
         {form.section !== 'til' && (
           <label className={styles.field}>
             <span className={styles.label}>Excerpt</span>
@@ -649,10 +690,11 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Rating (0 to 5)</span>
-              <input className={styles.input} type="number" min="0" max="5" step="0.5" value={form.rating} onChange={update('rating')} />
+              <input id="meta-rating" className={styles.input} type="number" min="0" max="5" step="0.5" value={form.rating} onChange={update('rating')} />
             </label>
           </div>
         )}
+        </MetaFold>
 
         <div className={styles.bodyHeader}>
           <div className={styles.tabs} role="tablist">
@@ -669,9 +711,14 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               type="button"
               role="tab"
               aria-selected={tab === 'preview'}
-              className={tab === 'preview' ? styles.tabActive : styles.tab}
+              className={tab === 'preview' ? styles.previewTabActive : styles.previewTab}
               onClick={() => setTab('preview')}
+              data-preview-tab
             >
+              <svg className={styles.previewIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
               Live Preview
             </button>
           </div>
@@ -737,6 +784,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           />
         )}
 
+        <MetaFold id="meta-bottom" open={meta.open}>
         {form.section !== 'reviews' && (
           <label className={styles.field}>
             <span className={styles.label}>Tags (comma-separated)</span>
@@ -759,10 +807,11 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Source URL</span>
-              <input className={styles.input} type="url" value={form.sourceUrl} onChange={update('sourceUrl')} placeholder="https://" />
+              <input id="meta-source-url" className={styles.input} type="url" value={form.sourceUrl} onChange={update('sourceUrl')} placeholder="https://" />
             </label>
           </div>
         )}
+        </MetaFold>
 
         {status && (
           <div className={status.kind === 'error' ? styles.statusError : styles.status} role="status">

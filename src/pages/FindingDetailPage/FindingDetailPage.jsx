@@ -10,9 +10,9 @@ import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 import { useSiteConfig } from '../../config/siteConfig';
 
-const FindingDetailPage = () => {
+const FindingDetailPage = ({ entry }) => {
   const { slug } = useParams();
-  const finding = getFindingBySlug(slug);
+  const finding = entry || getFindingBySlug(slug);
   const showReadTime = useSiteConfig().display.readingTime;
 
   if (!finding) {
@@ -86,7 +86,7 @@ const FindingDetailPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'finding-' + finding.slug} section="findings" />
+        {!entry && <GiscusComments slug={'finding-' + finding.slug} section="findings" />}
       </article>
     </div>
   );

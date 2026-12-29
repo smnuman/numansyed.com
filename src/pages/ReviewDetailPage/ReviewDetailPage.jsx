@@ -9,9 +9,9 @@ import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 import { useSiteConfig } from '../../config/siteConfig';
 
-const ReviewDetailPage = () => {
+const ReviewDetailPage = ({ entry }) => {
   const { slug } = useParams();
-  const review = getReviewBySlug(slug);
+  const review = entry || getReviewBySlug(slug);
   const showReadTime = useSiteConfig().display.readingTime;
 
   if (!review) {
@@ -53,7 +53,7 @@ const ReviewDetailPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'review-' + review.slug} section="reviews" />
+        {!entry && <GiscusComments slug={'review-' + review.slug} section="reviews" />}
       </article>
     </div>
   );

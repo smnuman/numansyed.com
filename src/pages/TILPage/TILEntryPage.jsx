@@ -7,9 +7,9 @@ import NotFoundPage from '../NotFoundPage/NotFoundPage';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import styles from './TILPage.module.css';
 
-const TILEntryPage = () => {
+const TILEntryPage = ({ entry: previewEntry }) => {
   const { slug } = useParams();
-  const entry = getTilEntryBySlug(slug);
+  const entry = previewEntry || getTilEntryBySlug(slug);
 
   if (!entry) {
     return <NotFoundPage />;
@@ -24,7 +24,7 @@ const TILEntryPage = () => {
       <div className={styles.entryList}>
         <TilEntry entry={entry} />
       </div>
-      <GiscusComments slug={'til-' + entry.slug} section="til" />
+      {!previewEntry && <GiscusComments slug={'til-' + entry.slug} section="til" />}
     </div>
   );
 };

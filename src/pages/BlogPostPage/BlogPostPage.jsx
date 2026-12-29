@@ -9,7 +9,7 @@ import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
-const BlogPostPage = () => {
+const BlogPostPage = ({ entry }) => {
   const config = useSiteConfig();
   const showReadTime = config.display.readingTime;
   const profile = config.site;
@@ -19,7 +19,7 @@ const BlogPostPage = () => {
     </div>
   );
   const { slug } = useParams();
-  const post = getBlogPostBySlug(slug);
+  const post = entry || getBlogPostBySlug(slug);
 
   if (!post) {
     return <NotFoundPage />;
@@ -81,7 +81,7 @@ const BlogPostPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={post.slug} section="blog" />
+        {!entry && <GiscusComments slug={post.slug} section="blog" />}
       </article>
     </div>
   );

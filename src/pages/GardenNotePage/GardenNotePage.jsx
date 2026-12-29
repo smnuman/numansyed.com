@@ -9,9 +9,9 @@ import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 import { useSiteConfig } from '../../config/siteConfig';
 
-const GardenNotePage = () => {
+const GardenNotePage = ({ entry }) => {
   const { slug } = useParams();
-  const note = getGardenNoteBySlug(slug);
+  const note = entry || getGardenNoteBySlug(slug);
   const showReadTime = useSiteConfig().display.readingTime;
 
   if (!note) {
@@ -103,7 +103,7 @@ const GardenNotePage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'garden-' + note.slug} section="garden" />
+        {!entry && <GiscusComments slug={'garden-' + note.slug} section="garden" />}
       </article>
     </div>
   );

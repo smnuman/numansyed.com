@@ -12,6 +12,7 @@ import RichEditor from '../../components/RichEditor/RichEditor';
 import { useSiteConfig } from '../../config/siteConfig';
 import { defaultEditorMode, hasUnsupportedRichSyntax, richModeNote } from '../../components/RichEditor/markdownCodec';
 import { getFindingBySlug } from '../../data/findings';
+import { readTimeText } from '../../data/readTime';
 import findingStyles from '../FindingDetailPage/FindingDetailPage.module.css';
 import { findingNiches } from '../../data/findings';
 import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
@@ -69,12 +70,6 @@ function displayDate(isoDate) {
   return MONTHS[month - 1] + ' ' + day + ', ' + year;
 }
 
-function estimateReadTime(body, format) {
-  const text = format === 'html' ? body.replace(/<[^>]+>/g, ' ') : body;
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200)) + ' min read';
-}
-
 async function readJson(response) {
   try {
     return await response.json();
@@ -130,7 +125,6 @@ const emptyForm = (section, visibility = 'public') => ({
   date: todayIso(),
   excerpt: '',
   tags: '',
-  readTime: '',
   stage: 'seedling',
   niche: 'General',
   source: '',
@@ -151,7 +145,6 @@ function formFromData(data, routeSlug, sourceSection) {
     date: data.date || todayIso(),
     excerpt: data.excerpt || '',
     tags: Array.isArray(data.tags) ? data.tags.join(', ') : '',
-    readTime: data.readTime || '',
     stage: data.stage || 'seedling',
     niche: data.niche || 'General',
     source: data.source || '',
@@ -223,7 +216,7 @@ const MarkdownToolbar = ({ onAction, disabled }) => (
   </div>
 );
 
-const FindingPreview = ({ form, html, displayDateText, headerImage }) => {
+const FindingPreview = ({ form, html, displayDateText, readTime, headerImage }) => {
   const tags = form.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
   const image = headerImage && headerImage.image ? headerImage : null;
   return (
@@ -234,6 +227,8 @@ const FindingPreview = ({ form, html, displayDateText, headerImage }) => {
           <h1 className={findingStyles.storyTitle}>{form.title || 'Untitled post'}</h1>
           <div className={findingStyles.metaLine}>
             <span>{displayDateText}</span>
+            <span className={findingStyles.metaDot}>·</span>
+            <span>{readTime}</span>
           </div>
         </header>
 
@@ -280,7 +275,7 @@ const LivePreview = ({ form, readTime, displayDateText, headerImage }) => {
   const html = form.format === 'html' ? form.body : marked.parse(form.body);
   const tags = form.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
   if (form.section === 'findings') {
-    return <FindingPreview form={form} html={html} displayDateText={displayDateText} headerImage={headerImage} />;
+    return <FindingPreview form={form} html={html} displayDateText={displayDateText} readTime={readTime} headerImage={headerImage} />;
   }
   return (
     <div className={styles.previewFrame}>
@@ -323,7 +318,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   const [form, setForm] = useState(() => emptyForm(initialSection, writing.defaultVisibility));
   const [slugTouched, setSlugTouched] = useState(false);
   const [versions, setVersions] = useState({ livePath: '', liveSha: '', draftPath: '', draftSha: '', hasLiveVersion: false, hasDraftEdit: false });
-  const [saved, setSaved] = useState({ exists: false, draft: false, readTime: '', displayDate: '' });
+  const [saved, setSaved] = useState({ exists: false, draft: false, displayDate: '' });
   const [tab, setTab] = useState('write');
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState('');
@@ -381,8 +376,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           exists: true,
           draft: Boolean(data.draft),
           visibility: normalizeVisibility(data.visibility),
-          readTime: data.readTime || '',
-          displayDate: data.display_date || '',
+                displayDate: data.display_date || '',
         });
       })
       .catch(() => {
@@ -440,11 +434,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
     if (key === 'section' && !editing) rememberWriteSection(value);
   };
 
-  const previewReadTime = useMemo(() => {
-    if (form.readTime) return form.readTime;
-    if (saved.readTime) return saved.readTime;
-    return estimateReadTime(form.body, form.format);
-  }, [saved.readTime, form.readTime, form.body, form.format]);
+  const previewReadTime = useMemo(() => readTimeText(form.body, form.format), [form.body, form.format]);
 
   const validate = () => {
     if (!form.title.trim()) return 'Add a title before saving.';
@@ -492,7 +482,6 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           date: form.date,
           excerpt: form.excerpt.trim(),
           tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
-          readTime: form.readTime.trim(),
           stage: form.stage,
           niche: resolveNiche(form.section === 'findings' && creatingNiche, newNiche, form.niche),
           source: form.source.trim(),
@@ -638,13 +627,6 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           <label className={styles.field}>
             <span className={styles.label}>Excerpt</span>
             <textarea className={styles.excerptInput} rows={2} value={form.excerpt} onChange={update('excerpt')} />
-          </label>
-        )}
-
-        {form.section === 'blog' && (
-          <label className={styles.field}>
-            <span className={styles.label}>Read time</span>
-            <input className={styles.input} type="text" value={form.readTime} onChange={update('readTime')} placeholder={estimateReadTime(form.body, form.format)} />
           </label>
         )}
 

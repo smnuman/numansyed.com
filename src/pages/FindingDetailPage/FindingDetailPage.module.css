@@ -46,11 +46,16 @@
 
 .metaLine {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+
+.metaDot {
+  color: var(--color-text-tertiary);
 }
 
 .storyBody {

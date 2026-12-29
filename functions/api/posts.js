@@ -21,10 +21,10 @@ const COMMON_KEYS = ['title', 'slug', 'draft', 'target_section'];
 const VISIBILITIES = ['public', 'unlisted', 'private'];
 const MANAGED_KEYS = {
   blog: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'tags', 'read_time', 'format'],
-  findings: [...COMMON_KEYS, 'date', 'excerpt', 'tags', 'niche'],
-  garden: [...COMMON_KEYS, 'status', 'created', 'last_updated', 'excerpt', 'tags', 'format'],
+  findings: [...COMMON_KEYS, 'date', 'excerpt', 'tags', 'niche', 'read_time'],
+  garden: [...COMMON_KEYS, 'status', 'created', 'last_updated', 'excerpt', 'tags', 'format', 'read_time'],
   til: [...COMMON_KEYS, 'date', 'display_date', 'tags', 'format'],
-  reviews: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'category', 'rating', 'format'],
+  reviews: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'category', 'rating', 'format', 'read_time'],
 };
 
 function contentDir(section) {
@@ -202,11 +202,6 @@ function dateFromPath(path) {
   return match ? match[1] : '';
 }
 
-function readTime(body, format) {
-  const text = format === 'html' ? body.replace(/<[^>]+>/g, ' ') : body;
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200)) + ' min read';
-}
 
 function trimBlankLines(text) {
   return text.replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, '');
@@ -298,10 +293,6 @@ function sectionLines(section, existing, fields, blocks) {
   }
   if (section === 'blog') {
     if (!existing) lines.push('author: "Numan Syed"');
-    const keptReadTime = blocks.find((block) => block.key === 'read_time');
-    if (keptReadTime && fields.readTime === blockValue(keptReadTime)) lines.push(...keptReadTime.lines);
-    else if (fields.readTime) lines.push('read_time: ' + yamlString(fields.readTime));
-    else lines.push('read_time: ' + yamlString(readTime(fields.body, fields.format)));
     lines.push('excerpt: ' + yamlString(fields.excerpt));
     lines.push(...tagLines(fields.tags));
   } else if (section === 'findings') {
@@ -426,7 +417,6 @@ function validatePayload(payload) {
     excerpt: String(payload.excerpt ?? '').trim(),
     tags: normalizeTags(payload.tags),
     format: normalizeFormat(payload.format, ''),
-    readTime: String(payload.readTime ?? payload.read_time ?? '').trim(),
     stage,
     niche: String(payload.niche ?? '').trim(),
     category: String(payload.category ?? '').trim(),
@@ -459,7 +449,6 @@ function describeFile(section, file) {
       || (date ? displayDate(date) : ''),
     excerpt: frontmatterValue(frontmatter, 'excerpt'),
     tags: frontmatterList(frontmatter, 'tags'),
-    readTime: frontmatterValue(frontmatter, 'read_time'),
     format: format === 'html' || format === 'text' ? format : 'markdown',
     stage: frontmatterValue(frontmatter, 'status'),
     niche: frontmatterValue(frontmatter, 'niche'),
@@ -666,9 +655,6 @@ function fieldsForWrite(fields, section, base, sameSection) {
   if (section === 'garden' && !next.stage) {
     const previous = base && sameSection ? frontmatterValue(splitFrontmatter(base.content).frontmatter, 'status') : '';
     next.stage = GARDEN_STATUSES.includes(previous) ? previous : 'seedling';
-  }
-  if (section === 'blog' && !next.readTime && base && sameSection) {
-    next.readTime = frontmatterValue(splitFrontmatter(base.content).frontmatter, 'read_time');
   }
   if (section === 'findings' && !next.niche && base && sameSection) {
     next.niche = frontmatterValue(splitFrontmatter(base.content).frontmatter, 'niche');

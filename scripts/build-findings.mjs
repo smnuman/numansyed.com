@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
+import { readTimeText } from '../src/data/readTime.js';
 import { parseSourceDate, zoneName } from '../src/data/sourceDate.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -186,6 +187,7 @@ function parseFinding(filePath) {
     niche,
     tags: normalizeTags(data.tags, filePath),
     excerpt,
+    readTime: readTimeText(body),
     sources: normalizeSources(data.sources, filePath),
     html: marked.parse(body),
     sourcePath: relative(filePath),

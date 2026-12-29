@@ -8,10 +8,12 @@ import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import FindingSources from './FindingSources';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
+import { useSiteConfig } from '../../config/siteConfig';
 
 const FindingDetailPage = () => {
   const { slug } = useParams();
   const finding = getFindingBySlug(slug);
+  const showReadTime = useSiteConfig().display.readingTime;
 
   if (!finding) {
     return <NotFoundPage />;
@@ -34,6 +36,8 @@ const FindingDetailPage = () => {
           </h1>
           <div className={styles.metaLine}>
             <span>{formatFindingDate(finding.date)}</span>
+            {showReadTime && finding.readTime && <span className={styles.metaDot}>·</span>}
+            {showReadTime && finding.readTime && <span data-read-time>{finding.readTime}</span>}
             <EditLink section="findings" slug={finding.slug} className={styles.editLink} />
           </div>
         </header>

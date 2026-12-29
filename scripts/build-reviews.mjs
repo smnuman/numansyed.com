@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
+import { readTimeText } from '../src/data/readTime.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'reviews');
@@ -125,6 +126,7 @@ function parseReview({ data, content, filePath }) {
     date: asString(data.display_date) || formatDisplayDate(isoDate),
     isoDate,
     excerpt: asString(data.excerpt),
+    readTime: readTimeText(content, asString(data.format)),
     contentHtml: renderBody(content, asString(data.format)),
   };
 }

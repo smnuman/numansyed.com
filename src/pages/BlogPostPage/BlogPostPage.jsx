@@ -25,7 +25,7 @@ const BlogPostPage = () => {
     return <NotFoundPage />;
   }
 
-  const readTime = post.readTime || '5 min read';
+  const readTime = showReadTime ? post.readTime : '';
   const tags = post.tags || [];
 
   return (
@@ -45,8 +45,8 @@ const BlogPostPage = () => {
               <div className={styles.authorMeta}>
                 <span className={styles.publishDate}>{post.date}</span>
                 <span className={styles.metaDot}>·</span>
-                {showReadTime && <span className={styles.readTime}>{readTime}</span>}
-                {showReadTime && <span className={styles.metaDot}>·</span>}
+                {readTime && <span className={styles.readTime}>{readTime}</span>}
+                {readTime && <span className={styles.metaDot}>·</span>}
                 <EditLink section="blog" slug={post.slug} className={styles.editLink} />
               </div>
             </div>

@@ -22,6 +22,9 @@
     },
     "comments": {
       "blog": true,
+      "findings": false,
+      "garden": false,
+      "til": false,
       "reviews": true
     }
   },

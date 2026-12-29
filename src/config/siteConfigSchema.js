@@ -1,5 +1,4 @@
 export const CONFIG_SECTIONS = ['blog', 'findings', 'garden', 'til', 'reviews'];
-export const COMMENT_SECTIONS = ['blog', 'reviews'];
 const HOME_SECTIONS = ['blog', 'garden', 'til'];
 const VISIBILITY_CHOICES = ['public', 'unlisted', 'private'];
 const EDITOR_MODES = ['rich', 'markdown'];
@@ -11,7 +10,7 @@ const allOn = (ids) => Object.fromEntries(ids.map((id) => [id, true]));
 
 export const DEFAULT_SITE_CONFIG = Object.freeze({
   writing: { defaultSection: 'til', defaultVisibility: 'public', editorMode: 'rich', spellCheck: true },
-  sections: { order: [...CONFIG_SECTIONS], enabled: allOn(CONFIG_SECTIONS), comments: allOn(COMMENT_SECTIONS) },
+  sections: { order: [...CONFIG_SECTIONS], enabled: allOn(CONFIG_SECTIONS), comments: { blog: true, findings: false, garden: false, til: false, reviews: true } },
   display: { home: allOn(HOME_SECTIONS), readingTime: true },
   findings: { showSourceType: true, sourceDate: 'datetime', defaultSourceType: 'newsletter' },
   site: {

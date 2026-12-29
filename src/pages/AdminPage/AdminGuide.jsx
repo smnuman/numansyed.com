@@ -193,7 +193,7 @@ const MaintenanceSection = () => (
       </li>
       <li>
         <strong>Reader comments (Giscus):</strong> comments are stored and moderated in GitHub Discussions under the
-        <strong> General</strong> category. Settings can turn them off for Blog or Reviews.
+        <strong> General</strong> category. Each section has its own Comments switch in Settings.
       </li>
     </ul>
   </Section>

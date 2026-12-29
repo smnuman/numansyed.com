@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -128,12 +129,13 @@ function parsePost(filePath) {
     content: asString(data.search_text),
     contentHtml: renderBody(content, asString(data.format)),
     sourcePath: relative(filePath),
+    visibility: readVisibility(data, relative(filePath)),
   };
 }
 
 export function buildBlog() {
   const files = walkMarkdownFiles(CONTENT_DIR).sort();
-  const posts = files.filter((filePath) => !isDraft(filePath)).map(parsePost);
+  const posts = files.filter((filePath) => !isDraft(filePath)).map(parsePost).filter(keepEntry);
 
   const seen = new Map();
   for (const post of posts) {

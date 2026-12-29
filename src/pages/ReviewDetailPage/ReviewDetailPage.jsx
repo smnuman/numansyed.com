@@ -4,6 +4,7 @@ import { getReviewBySlug, renderStars } from '../../data/reviews';
 import styles from './ReviewDetailPage.module.css';
 import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
+import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const ReviewDetailPage = () => {
@@ -17,6 +18,7 @@ const ReviewDetailPage = () => {
   return (
     <div className={styles.reviewDetailPage}>
       <article className={styles.reviewContent}>
+        <VisibilityNotice visibility={review.visibility} />
         <header className={styles.reviewHeader}>
           {review.category && (
             <span className={styles.categoryBadge}>{review.category}</span>

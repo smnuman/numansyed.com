@@ -6,7 +6,7 @@ import postStyles from '../BlogPostPage/BlogPostPage.module.css';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
-import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection } from './editorSections';
+import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection, VISIBILITY_OPTIONS, normalizeVisibility } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
 import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
 import { findingNiches } from '../../data/findings';
@@ -106,6 +106,7 @@ const emptyForm = (section) => ({
   rating: '5',
   body: '',
   format: 'markdown',
+  visibility: 'public',
 });
 
 function formFromData(data, routeSlug, sourceSection) {
@@ -126,6 +127,7 @@ function formFromData(data, routeSlug, sourceSection) {
     rating: data.rating === null || data.rating === undefined ? '5' : String(data.rating),
     body: data.body || '',
     format: data.format || 'markdown',
+    visibility: normalizeVisibility(data.visibility),
   };
 }
 
@@ -392,6 +394,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
           rating: Number(form.rating),
           body: form.body,
           format: form.format,
+          visibility: form.visibility,
           draft,
           sha: versions.liveSha || versions.draftSha,
           path: versions.livePath || versions.draftPath,
@@ -502,6 +505,14 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
           <label className={styles.field}>
             <span className={styles.label}>Date</span>
             <input className={styles.input} type="date" value={form.date} onChange={update('date')} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.label}>Visibility</span>
+            <select className={styles.input} value={form.visibility} onChange={update('visibility')}>
+              {VISIBILITY_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>{option.label}</option>
+              ))}
+            </select>
           </label>
         </div>
 

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,6 +116,7 @@ function parseReview({ data, content, filePath }) {
   const isoDate = normalizeDate(data.date, filePath);
 
   return {
+    visibility: readVisibility(data, relative(filePath)),
     id: slug,
     slug,
     title,
@@ -154,7 +156,7 @@ export function buildReviews() {
     seen.set(slug, relative(entry.filePath));
   }
 
-  const reviews = entries.sort(compareEntries).map(parseReview);
+  const reviews = entries.sort(compareEntries).map(parseReview).filter(keepEntry);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(

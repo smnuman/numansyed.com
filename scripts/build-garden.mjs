@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,6 +95,7 @@ function parseNote({ data, content, filePath }) {
 
   const created = asString(data.created);
   return {
+    visibility: readVisibility(data, relative(filePath)),
     slug,
     title,
     status,
@@ -133,7 +135,7 @@ export function buildGarden() {
     seen.set(slug, relative(entry.filePath));
   }
 
-  const notes = entries.sort(compareEntries).map(parseNote);
+  const notes = entries.sort(compareEntries).map(parseNote).filter(keepEntry);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(

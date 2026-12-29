@@ -1,11 +1,15 @@
 import findingsData from '../generated/findings.json';
 
-export const findings = Array.isArray(findingsData?.findings) ? findingsData.findings : [];
+import { isListed } from './visibility';
+
+export const allFindings = Array.isArray(findingsData?.findings) ? findingsData.findings : [];
+
+export const findings = allFindings.filter(isListed);
 
 export const findingNiches = [...new Set(findings.map((finding) => finding.niche).filter(Boolean))];
 
 export function getFindingBySlug(slug) {
-  return findings.find((finding) => finding.slug === slug);
+  return allFindings.find((finding) => finding.slug === slug);
 }
 
 export function formatFindingDate(isoDate) {

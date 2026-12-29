@@ -1,11 +1,15 @@
 import reviewsData from '../generated/reviews.json';
 
-export const reviews = Array.isArray(reviewsData?.reviews) ? reviewsData.reviews : [];
+import { isListed } from './visibility';
+
+export const allReviews = Array.isArray(reviewsData?.reviews) ? reviewsData.reviews : [];
+
+export const reviews = allReviews.filter(isListed);
 
 export const reviewCategories = [...new Set(reviews.map(review => review.category).filter(Boolean))];
 
 export function getReviewBySlug(slug) {
-  return reviews.find(review => review.slug === slug);
+  return allReviews.find(review => review.slug === slug);
 }
 
 export function renderStars(rating) {

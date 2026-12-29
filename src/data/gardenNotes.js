@@ -1,6 +1,14 @@
 import gardenData from '../generated/gardenNotes.json';
 
-export const gardenNotes = Array.isArray(gardenData?.notes) ? gardenData.notes : [];
+import { isListed } from './visibility';
+
+export const allGardenNotes = Array.isArray(gardenData?.notes) ? gardenData.notes : [];
+
+export const gardenNotes = allGardenNotes.filter(isListed);
+
+export function getGardenNoteBySlug(slug) {
+  return allGardenNotes.find((note) => note.slug === slug);
+}
 
 export const gardenTopics = [...new Set(gardenNotes.flatMap(note => note.tags))];
 

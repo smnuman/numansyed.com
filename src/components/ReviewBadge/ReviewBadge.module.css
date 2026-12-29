@@ -1,0 +1,56 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 99px;
+  border: 1px solid currentColor;
+}
+
+.unlisted {
+  color: #8a5a00;
+  background-color: rgba(214, 150, 20, 0.1);
+}
+
+.private {
+  color: #a1352b;
+  background-color: rgba(179, 38, 30, 0.08);
+}
+
+[data-theme="dark"] .unlisted {
+  color: #f0c36a;
+  background-color: rgba(240, 195, 106, 0.1);
+}
+
+[data-theme="dark"] .private {
+  color: #f2b8b5;
+  background-color: rgba(242, 184, 181, 0.1);
+}
+
+.publish {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  letter-spacing: 0;
+}
+
+.publish:hover {
+  color: var(--color-accent-hover);
+}

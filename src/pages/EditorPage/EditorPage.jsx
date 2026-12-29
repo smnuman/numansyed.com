@@ -6,6 +6,7 @@ import postStyles from '../BlogPostPage/BlogPostPage.module.css';
 import EditorAuthGate, { SignOutButton } from '../../components/EditorAuth/EditorAuthGate';
 import { useEditorAuth } from '../../hooks/useEditorAuth';
 import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
+import { requestedVisibilityChange, pendingVisibilityText } from './visibilityRequest';
 import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection, VISIBILITY_OPTIONS, normalizeVisibility } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
 import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
@@ -228,7 +229,7 @@ const LivePreview = ({ form, readTime, displayDateText }) => {
   );
 };
 
-const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedOut, markUnconfigured }) => {
+const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility, signOut, markSignedOut, markUnconfigured }) => {
   const editing = Boolean(routeSlug);
   const [form, setForm] = useState(() => emptyForm(initialSection));
   const [slugTouched, setSlugTouched] = useState(false);
@@ -275,6 +276,11 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
           return;
         }
         const loaded = formFromData(data, routeSlug, sourceSection);
+        const pendingVisibility = requestedVisibilityChange(requestedVisibility, loaded.visibility);
+        if (pendingVisibility) {
+          loaded.visibility = pendingVisibility;
+          setStatus({ kind: 'info', text: pendingVisibilityText(pendingVisibility) });
+        }
         setForm(loaded);
         setCreatingNiche(false);
         setNewNiche('');
@@ -698,6 +704,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, signOut, markSignedO
 const EditorPage = () => {
   const { slug, section } = useParams();
   const [searchParams] = useSearchParams();
+  const requestedVisibility = searchParams.get('visibility') || '';
   const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
   const routeSection = editRouteSection(section);
   const querySection = searchParams.get('section');
@@ -724,6 +731,7 @@ const EditorPage = () => {
       routeSlug={slug}
       sourceSection={routeSection}
       initialSection={initialSection}
+      requestedVisibility={requestedVisibility}
       signOut={signOut}
       markSignedOut={markSignedOut}
       markUnconfigured={markUnconfigured}

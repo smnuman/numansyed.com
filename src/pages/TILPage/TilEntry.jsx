@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import ReviewBadge from '../../components/ReviewBadge/ReviewBadge';
 import EditLink from '../../components/EditorAuth/EditLink';
 import styles from './TILPage.module.css';
 
@@ -20,6 +21,7 @@ const TilEntry = ({ entry }) => (
     </span>
     <h2 className={styles.entryTitle}>
       {entry.title}
+      <ReviewBadge visibility={entry.visibility} section="til" slug={entry.slug} />
     </h2>
     <p className={styles.entryContent}>
       {renderContentWithInlineCode(entry.content)}

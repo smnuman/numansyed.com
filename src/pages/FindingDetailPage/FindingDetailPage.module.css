@@ -212,50 +212,6 @@
   border: 1px solid var(--color-border);
 }
 
-.sourcesSection {
-  margin-bottom: var(--space-2xl);
-}
-
-.sourcesTitle {
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-md);
-}
-
-.sourcesList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.sourceItem {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
-.sourceLink {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-text-tertiary);
-  text-underline-offset: 3px;
-}
-
-.sourceLink:hover {
-  color: var(--color-accent);
-  text-decoration-color: var(--color-accent);
-}
-
-.sourceText {
-  color: var(--color-text-primary);
-}
-
 .backLink {
   display: inline-flex;
   align-items: center;

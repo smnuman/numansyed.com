@@ -10,7 +10,8 @@ const CONTENT_DIR = path.join(ROOT, 'content', 'findings');
 const OUTPUT_DIR = path.join(ROOT, 'src', 'generated');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'findings.json');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const SOURCE_FIELDS = ['newsletter', 'subject', 'gmail_message_id', 'gmail_thread_id', 'url'];
+const SOURCE_FIELDS = ['newsletter', 'sender', 'subject', 'gmail_message_id', 'gmail_thread_id', 'url'];
+const SOURCE_TYPES = ['newsletter', 'course', 'subscription'];
 
 marked.setOptions({
   gfm: true,
@@ -74,6 +75,23 @@ function normalizeTags(value, filePath) {
   return value.map((tag) => asString(tag)).filter(Boolean);
 }
 
+function sourceDate(value, filePath, index) {
+  if (value == null || value === '') return '';
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  const date = asString(value);
+  if (DATE_RE.test(date)) return date;
+  console.warn(`warning: ${relative(filePath)}: sources[${index}].date "${date}" is not YYYY-MM-DD, leaving it out`);
+  return '';
+}
+
+function sourceType(value, filePath, index) {
+  const type = asString(value).toLowerCase();
+  if (!type) return '';
+  if (SOURCE_TYPES.includes(type)) return type;
+  console.warn(`warning: ${relative(filePath)}: sources[${index}].type "${type}" is unknown, leaving it out`);
+  return '';
+}
+
 function normalizeSources(value, filePath) {
   if (value == null || value === '') return [];
   if (!Array.isArray(value)) {
@@ -92,6 +110,10 @@ function normalizeSources(value, filePath) {
         normalized[field] = fieldValue;
       }
     }
+    const date = sourceDate(source.date, filePath, index);
+    if (date) normalized.date = date;
+    const type = sourceType(source.type, filePath, index);
+    if (type) normalized.type = type;
     return normalized;
   });
 }

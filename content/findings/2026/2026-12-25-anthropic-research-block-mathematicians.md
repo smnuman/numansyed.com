@@ -16,12 +16,16 @@ sources:
     gmail_message_id: 1a298c64e65ced18
     gmail_thread_id: 1a298c64e65ced18
     url: https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition
+    date: 2026-12-21
+    type: newsletter
   - newsletter: AI Breakfast
     sender: aibreakfast@mail.beehiiv.com
     subject: The “AI wedding” had a human accomplice
     gmail_message_id: 1a2af61a9f501aae
     gmail_thread_id: 1a2af61a9f501aae
     url: https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice
+    date: 2026-12-25
+    type: newsletter
 ---
 
 Two AI Breakfast issues this week, on 21 and 25 December, covered a decision by Anthropic that upset a lot of people who build and study AI, and then a second limit that reached mathematicians.

@@ -15,6 +15,8 @@ sources:
     subject: "🐯 DevSecOpsLinks | Sony's A7 IV hides a backdoor unlocked by a 32-bit code"
     gmail_message_id: 1a28b530c505d936
     gmail_thread_id: 1a28b530c505d936
+    date: 2026-12-18
+    type: newsletter
 ---
 
 FAUN.dev's weekly DevSecOpsLinks, issue #559 dated 16 December 2026, opens by saying that several of the stories it picked "start with a stolen token or a leaked key." Reading through it, that theme holds up, and a few items are worth acting on.

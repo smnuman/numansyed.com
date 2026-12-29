@@ -15,7 +15,7 @@ sources:
     subject: "🐯 DevSecOpsLinks | Sony's A7 IV hides a backdoor unlocked by a 32-bit code"
     gmail_message_id: 1a28b530c505d936
     gmail_thread_id: 1a28b530c505d936
-    date: 2026-12-18
+    date: "2026-12-18T22:43:25+00:00"
     type: newsletter
 ---
 

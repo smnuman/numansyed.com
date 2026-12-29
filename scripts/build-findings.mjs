@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
+import { parseSourceDate, zoneName } from '../src/data/sourceDate.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'findings');
@@ -75,13 +76,22 @@ function normalizeTags(value, filePath) {
   return value.map((tag) => asString(tag)).filter(Boolean);
 }
 
+// Record each source's date from the email's Date header, keeping its offset, for example
+// date: "2026-12-25T17:45:00-05:00" or the header itself, date: "Thu, 25 Dec 2026 17:45:00 -0500 (EST)".
+// Add zone: EST only when the header names the zone. Plain YYYY-MM-DD dates still work.
+// See src/data/sourceDate.js for how the date, time and zone label are shown.
 function sourceDate(value, filePath, index) {
-  if (value == null || value === '') return '';
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
-  const date = asString(value);
-  if (DATE_RE.test(date)) return date;
-  console.warn(`warning: ${relative(filePath)}: sources[${index}].date "${date}" is not YYYY-MM-DD, leaving it out`);
-  return '';
+  if (value == null || value === '') return null;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    const iso = value.toISOString();
+    if (iso.endsWith('T00:00:00.000Z')) return parseSourceDate(iso.slice(0, 10));
+    console.warn(`warning: ${relative(filePath)}: sources[${index}].date is an unquoted timestamp, read as UTC; quote it to keep its offset`);
+    return parseSourceDate(iso.replace(/\.\d+Z$/, 'Z'));
+  }
+  const parsed = parseSourceDate(asString(value));
+  if (parsed) return parsed;
+  console.warn(`warning: ${relative(filePath)}: sources[${index}].date "${asString(value)}" is not a date or Date header, leaving it out`);
+  return null;
 }
 
 function sourceType(value, filePath, index) {
@@ -111,7 +121,9 @@ function normalizeSources(value, filePath) {
       }
     }
     const date = sourceDate(source.date, filePath, index);
-    if (date) normalized.date = date;
+    if (date) normalized.date = date.iso;
+    const zone = date && date.hour !== null ? zoneName(source.zone) || date.zone : '';
+    if (zone) normalized.zone = zone;
     const type = sourceType(source.type, filePath, index);
     if (type) normalized.type = type;
     return normalized;

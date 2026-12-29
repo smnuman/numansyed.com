@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { blogPosts } from '../../data/blogPosts';
 import { useEditorSignedIn } from '../EditorAuth/EditLink';
 import { WRITE_MENU_SECTIONS, WRITE_SECTION_EVENT, readWriteSection, rememberWriteSection } from '../../pages/EditorPage/editorSections';
+import OwnerSignIn from './OwnerSignIn';
 import styles from './Header.module.css';
 
 const ComposeIcon = () => (
@@ -475,6 +476,8 @@ const Header = ({ toggleTheme, currentTheme }) => {
             )}
           </button>
           
+          <OwnerSignIn signedIn={signedIn} />
+
           <Link to="/about" className={styles.avatar} title="About Numan" aria-label="About Numan">
             <span className={styles.avatarInitial}>N</span>
           </Link>

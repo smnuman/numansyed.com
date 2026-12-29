@@ -217,7 +217,7 @@ const InsertMenu = ({ editor }) => {
   );
 };
 
-const RichEditor = ({ value, onChange, disabled, placeholder }) => {
+const RichEditor = ({ value, onChange, disabled, placeholder, spellCheck = true }) => {
   const lastEmitted = useRef(normalizeMarkdown(value));
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -236,7 +236,7 @@ const RichEditor = ({ value, onChange, disabled, placeholder }) => {
     contentType: 'markdown',
     editable: !disabled,
     editorProps: {
-      attributes: { class: styles.prose, 'aria-label': 'Post body', role: 'textbox', 'aria-multiline': 'true' },
+      attributes: { class: styles.prose, 'aria-label': 'Post body', role: 'textbox', 'aria-multiline': 'true', spellcheck: spellCheck ? 'true' : 'false' },
     },
     onUpdate: ({ editor: current }) => {
       const markdown = editorMarkdown(current);

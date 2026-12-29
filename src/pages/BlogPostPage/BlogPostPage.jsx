@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSiteConfig } from '../../config/siteConfig';
 import { useParams, Link } from 'react-router-dom';
 import { getBlogPostBySlug } from '../../data/blogPosts';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
@@ -9,6 +10,7 @@ import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const BlogPostPage = () => {
+  const showReadTime = useSiteConfig().display.readingTime;
   const { slug } = useParams();
   const post = getBlogPostBySlug(slug);
 
@@ -36,8 +38,8 @@ const BlogPostPage = () => {
               <div className={styles.authorMeta}>
                 <span className={styles.publishDate}>{post.date}</span>
                 <span className={styles.metaDot}>·</span>
-                <span className={styles.readTime}>{readTime}</span>
-                <span className={styles.metaDot}>·</span>
+                {showReadTime && <span className={styles.readTime}>{readTime}</span>}
+                {showReadTime && <span className={styles.metaDot}>·</span>}
                 <EditLink section="blog" slug={post.slug} className={styles.editLink} />
               </div>
             </div>
@@ -74,7 +76,7 @@ const BlogPostPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={post.slug} />
+        <GiscusComments slug={post.slug} section="blog" />
       </article>
     </div>
   );

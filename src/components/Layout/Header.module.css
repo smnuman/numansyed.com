@@ -106,31 +106,6 @@
   background-color: var(--color-bg-hover);
 }
 
-.writeButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.writeButton:hover,
-.writeButton:focus-visible {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-hover);
-}
-
-.writeButton:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
 .themeToggle {
   background: none;
   border: none;
@@ -149,76 +124,6 @@
   background-color: var(--color-bg-hover);
 }
 
-.ownerIcon {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: all var(--transition-fast);
-}
-
-.ownerIcon:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-hover);
-}
-
-.ownerIcon:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.ownerGlyph {
-  position: relative;
-  display: inline-flex;
-}
-
-.ownerMenuItem {
-  display: none;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.ownerDot {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  border: 1.5px solid var(--color-bg);
-}
-
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-accent), #156d12);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform var(--transition-fast);
-  padding: 0;
-}
-
-.avatar:hover {
-  transform: scale(1.05);
-}
-
-.avatarInitial {
-  color: white;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 /* Mobile menu toggle - hidden by default */
 .menuToggle {
   display: none;
@@ -227,94 +132,6 @@
   padding: var(--space-sm);
   cursor: pointer;
   color: var(--color-text-primary);
-}
-
-.writeButtonMobile {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-left: auto;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.writeButtonMobile:hover,
-.writeButtonMobile:focus-visible {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-hover);
-}
-
-.writeButtonMobile:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
-.writeMenu {
-  position: relative;
-  display: inline-flex;
-}
-
-.writeMenuMobile {
-  display: none;
-  margin-left: auto;
-}
-
-.writeDropdown {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  padding-top: 6px;
-  z-index: 1100;
-}
-
-.writeMenuList {
-  display: flex;
-  flex-direction: column;
-  min-width: 168px;
-  padding: 6px;
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.writeMenuItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.writeMenuCheck {
-  min-width: 1em;
-  color: var(--color-accent);
-  font-weight: 600;
-  text-align: right;
-}
-
-.writeMenuItem:hover,
-.writeMenuItem:focus-visible {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-hover);
-  outline: none;
-}
-
-:global([data-theme='dark']) .writeMenuList {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* Responsive */
@@ -347,18 +164,6 @@
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
-  }
-
-  .writeMenuMobile {
-    display: inline-flex;
-  }
-
-  .ownerMenuItem {
-    display: inline-flex;
-  }
-
-  .writeButtonMobile {
-    display: inline-flex;
   }
 
   .menuToggle {
@@ -487,11 +292,3 @@
   color: white;
 }
 
-a.avatar {
-  text-decoration: none;
-}
-
-a.avatar:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}

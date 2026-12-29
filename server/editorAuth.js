@@ -49,7 +49,8 @@ export function validateReturnTo(value, fallback = DEFAULT_RETURN_TO) {
   if (typeof value !== 'string') return fallback;
   if (CONTROL_CHAR_RE.test(value) || value.length > 200) return fallback;
   if (RETURN_TO_SITE_RE.test(value)) return value;
-  if (value === '/drafts' || value === '/admin' || RETURN_TO_WRITE_RE.test(value)) return value;
+  if (value === '/drafts' || value === '/admin' || value === '/admin?tab=review' || value === '/admin?tab=guide') return value;
+  if (RETURN_TO_WRITE_RE.test(value)) return value;
   if (RETURN_TO_EDIT_RE.test(value) || RETURN_TO_SECTION_EDIT_RE.test(value)) return value;
   return fallback;
 }

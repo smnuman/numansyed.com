@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { keepEntry, readVisibility } from './visibility.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'til');
@@ -102,6 +103,7 @@ function parseEntry({ data, content, filePath }, index) {
   const isoDate = normalizeDate(data.date, filePath);
 
   return {
+    visibility: readVisibility(data, relative(filePath)),
     id: asString(data.id) || slug || 'til-' + String(index + 1).padStart(3, '0'),
     slug,
     date: asString(data.display_date) || formatDisplayDate(isoDate),
@@ -138,7 +140,7 @@ export function buildTil() {
     seen.set(slug, relative(entry.filePath));
   }
 
-  const tilEntries = entries.sort(compareEntries).map(parseEntry);
+  const tilEntries = entries.sort(compareEntries).map(parseEntry).filter(keepEntry);
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(

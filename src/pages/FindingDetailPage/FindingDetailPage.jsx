@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getFindingBySlug, formatFindingDate } from '../../data/findings';
 import styles from './FindingDetailPage.module.css';
 import EditLink from '../../components/EditorAuth/EditLink';
+import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const FindingDetailPage = () => {
@@ -16,6 +17,7 @@ const FindingDetailPage = () => {
   return (
     <div className={styles.storyPage}>
       <article className={styles.storyContent}>
+        <VisibilityNotice visibility={finding.visibility} />
         <header className={styles.storyHeader}>
           <Link
             to={`/findings?niche=${encodeURIComponent(finding.niche)}`}

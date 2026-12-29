@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { blogPosts } from '../../data/blogPosts';
+import { getBlogPostBySlug } from '../../data/blogPosts';
+import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import styles from './BlogPostPage.module.css';
 import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
@@ -8,7 +9,7 @@ import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const BlogPostPage = () => {
   const { slug } = useParams();
-  const post = blogPosts.find(p => p.slug === slug);
+  const post = getBlogPostBySlug(slug);
 
   if (!post) {
     return <NotFoundPage />;
@@ -20,6 +21,7 @@ const BlogPostPage = () => {
   return (
     <div className={styles.blogPostPage}>
       <article className={styles.postContent}>
+        <VisibilityNotice visibility={post.visibility} />
         <header className={styles.articleHeader}>
           <h1 className={styles.postTitle}>{post.title}</h1>
           

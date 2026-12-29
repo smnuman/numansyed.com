@@ -1,13 +1,14 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { gardenNotes, statusInfo } from '../../data/gardenNotes';
+import { gardenNotes, getGardenNoteBySlug, statusInfo } from '../../data/gardenNotes';
 import styles from './GardenNotePage.module.css';
 import EditLink from '../../components/EditorAuth/EditLink';
+import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
 const GardenNotePage = () => {
   const { slug } = useParams();
-  const note = gardenNotes.find(n => n.slug === slug);
+  const note = getGardenNoteBySlug(slug);
 
   if (!note) {
     return <NotFoundPage />;
@@ -21,6 +22,7 @@ const GardenNotePage = () => {
   return (
     <div className={styles.gardenNotePage}>
       <article className={styles.noteContent}>
+        <VisibilityNotice visibility={note.visibility} />
         <header className={styles.noteHeader}>
           <div className={`${styles.statusBadge} ${styles[note.status]}`}>
             <span className={styles.statusEmoji}>{status.emoji}</span>

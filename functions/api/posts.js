@@ -20,6 +20,7 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 const COMMON_KEYS = ['title', 'slug', 'draft', 'target_section'];
+const VISIBILITIES = ['public', 'unlisted', 'private'];
 const MANAGED_KEYS = {
   blog: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'tags', 'read_time', 'format'],
   findings: [...COMMON_KEYS, 'date', 'excerpt', 'tags', 'niche'],
@@ -289,6 +290,11 @@ function normalizeTags(value) {
   return list.map((tag) => String(tag).trim()).filter(Boolean);
 }
 
+function normalizeVisibility(value) {
+  const text = String(value ?? '').trim().toLowerCase();
+  return VISIBILITIES.includes(text) ? text : '';
+}
+
 function optionalSha(value) {
   const sha = value ? String(value) : '';
   if (sha && !SHA_RE.test(sha)) {
@@ -404,7 +410,8 @@ function buildFrontmatter(section, existing, fields, options) {
   const managed = new Set(MANAGED_KEYS[section]);
   const sourcesManaged = section === 'findings';
   const kept = blocks.filter((block) => block.key !== '' && !managed.has(block.key)
-    && !(sourcesManaged && block.key === 'sources'));
+    && !(sourcesManaged && block.key === 'sources')
+    && !(fields.visibility && block.key === 'visibility'));
   const lines = [
     'title: ' + yamlString(fields.title),
     'slug: ' + yamlString(fields.slug),
@@ -414,6 +421,7 @@ function buildFrontmatter(section, existing, fields, options) {
     lines.push(...tilId.lines);
   }
   lines.push(...sectionLines(section, existing, fields, blocks));
+  if (fields.visibility && fields.visibility !== 'public') lines.push('visibility: ' + fields.visibility);
   for (const block of kept) {
     if (section === 'til' && block.key === 'id') continue;
     lines.push(...block.lines);
@@ -492,6 +500,7 @@ function validatePayload(payload) {
     source: String(payload.source ?? '').trim(),
     sourceUrl,
     draft: payload.draft === true || payload.draft === 'true',
+    visibility: normalizeVisibility(payload.visibility),
     sha,
     path,
     liveSha: optionalSha(payload.liveSha),
@@ -527,6 +536,7 @@ function describeFile(section, file) {
     sources,
     target_section: frontmatterValue(frontmatter, 'target_section'),
     draft: isDraftContent(file.content),
+    visibility: normalizeVisibility(frontmatterValue(frontmatter, 'visibility')) || 'public',
     body: trimBlankLines(body),
   };
 }

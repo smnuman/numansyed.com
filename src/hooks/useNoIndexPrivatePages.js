@@ -7,12 +7,9 @@ export function isPrivatePath(pathname) {
   return PRIVATE_PATH_RE.test(pathname);
 }
 
-export function useNoIndexPrivatePages() {
-  const { pathname } = useLocation();
-  const isPrivate = isPrivatePath(pathname);
-
+export function useRobotsNoIndex(active) {
   useEffect(() => {
-    if (!isPrivate) return undefined;
+    if (!active) return undefined;
     let meta = document.head.querySelector('meta[name="robots"]');
     const created = !meta;
     const previous = meta ? meta.getAttribute('content') : null;
@@ -26,5 +23,10 @@ export function useNoIndexPrivatePages() {
       if (created) meta.remove();
       else meta.setAttribute('content', previous || '');
     };
-  }, [isPrivate]);
+  }, [active]);
+}
+
+export function useNoIndexPrivatePages() {
+  const { pathname } = useLocation();
+  useRobotsNoIndex(isPrivatePath(pathname));
 }

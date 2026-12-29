@@ -1,22 +1,8 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { tilEntries, tilTopics } from '../../data/tilEntries';
-import EditLink from '../../components/EditorAuth/EditLink';
+import TilEntry from './TilEntry';
 import styles from './TILPage.module.css';
-
-const renderContentWithInlineCode = (content) => {
-  if (!content) return null;
-  
-  const parts = content.split('`');
-  return parts.map((part, index) => {
-    // Even indices are regular text, odd indices are code
-    if (index % 2 === 0) {
-      return <React.Fragment key={index}>{part}</React.Fragment>;
-    } else {
-      return <code key={index} className={styles.inlineCode}>{part}</code>;
-    }
-  });
-};
 
 const TILPage = () => {
   const [searchParams] = useSearchParams();
@@ -53,25 +39,7 @@ const TILPage = () => {
       <div className={styles.entryList}>
         {filteredEntries.length > 0 ? (
           filteredEntries.map((entry) => (
-            <article key={entry.id} className={styles.entryItem}>
-              <span className={styles.entryDate}>
-                {entry.date}
-                <EditLink section="til" slug={entry.slug} className={styles.editLink} />
-              </span>
-              <h2 className={styles.entryTitle}>{entry.title}</h2>
-              <p className={styles.entryContent}>
-                {renderContentWithInlineCode(entry.content)}
-              </p>
-              <div className={styles.entryFooter}>
-                <div className={styles.tags}>
-                  {entry.tags.map((tag) => (
-                    <Link key={tag} to={`/til?topic=${encodeURIComponent(tag)}`} className={styles.tag}>
-                      {tag}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </article>
+            <TilEntry key={entry.id} entry={entry} />
           ))
         ) : (
           <p className={styles.noEntries}>

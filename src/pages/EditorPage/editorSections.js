@@ -6,6 +6,16 @@ export const SECTIONS = [
   { id: 'reviews', label: 'Reviews', path: '/reviews' },
 ];
 
+export const VISIBILITY_OPTIONS = [
+  { id: 'public', label: 'Public' },
+  { id: 'unlisted', label: 'Unlisted' },
+  { id: 'private', label: 'Private' },
+];
+
+export function normalizeVisibility(value) {
+  return VISIBILITY_OPTIONS.some((option) => option.id === value) ? value : 'public';
+}
+
 export const SECTION_IDS = SECTIONS.map((section) => section.id);
 
 export function sectionLabel(id) {

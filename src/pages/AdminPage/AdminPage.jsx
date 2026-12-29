@@ -76,6 +76,32 @@ const DraftsSection = () => (
       </Section>
 );
 
+const VisibilitySection = () => (
+      <Section title="Public, unlisted, and private posts">
+        <ul className={styles.list}>
+          <li>
+            <strong>Public</strong> is the default. A post with no <code>visibility:</code> line, or with a value the
+            site does not recognise, is public.
+          </li>
+          <li>
+            <strong>Unlisted</strong> (<code>visibility: unlisted</code>): the post opens from its direct link but is
+            left out of the home page, section lists, search, and tag or niche filters, and search engines are asked
+            not to index it.
+          </li>
+          <li>
+            <strong>Private</strong> (<code>visibility: private</code>): the live site does not build the post at all.
+            It appears only on Cloudflare Pages preview deploys, where anyone holding the preview link can open it. On
+            the live site, sign in and open <code>/edit/&lt;section&gt;/&lt;slug&gt;</code> to read or edit it.
+          </li>
+          <li>
+            <strong>To make a post public:</strong> open it in the editor, set <strong>Visibility</strong> to Public,
+            and click <strong>Publish</strong>. Or change the line to <code>visibility: public</code> (or delete it)
+            in the Markdown file and commit to <code>main</code>.
+          </li>
+        </ul>
+      </Section>
+);
+
 const MovingSection = () => (
       <Section title="Moving a post to another section">
         <p className={styles.text}>
@@ -168,6 +194,7 @@ const AdminGuide = ({ signOut }) => {
         <ShortcutsSection signOut={signOut} />
         <WritingSection />
         <DraftsSection />
+        <VisibilitySection />
         <MovingSection />
         <EditorTipsSection />
         <MaintenanceSection />

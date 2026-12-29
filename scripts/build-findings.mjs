@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -154,12 +155,13 @@ function parseFinding(filePath) {
     sources: normalizeSources(data.sources, filePath),
     html: marked.parse(body),
     sourcePath: relative(filePath),
+    visibility: readVisibility(data, relative(filePath)),
   };
 }
 
 export function buildFindings() {
   const files = walkMarkdownFiles(CONTENT_DIR).sort();
-  const findings = files.filter((filePath) => !isDraft(filePath)).map(parseFinding);
+  const findings = files.filter((filePath) => !isDraft(filePath)).map(parseFinding).filter(keepEntry);
 
   const seen = new Map();
   for (const finding of findings) {

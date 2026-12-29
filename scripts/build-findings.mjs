@@ -190,7 +190,32 @@ function parseFinding(filePath) {
     html: marked.parse(body),
     sourcePath: relative(filePath),
     visibility: readVisibility(data, relative(filePath)),
+    ...readImage(data, relative(filePath)),
   };
+}
+
+function checkImagePath(value, key, file) {
+  if (!value.startsWith('/images/')) {
+    throw new Error(`${file}: "${key}" must be a path under /images/`);
+  }
+  if (!/\.(svg|webp)$/.test(value)) {
+    throw new Error(`${file}: "${key}" must be an .svg or .webp file`);
+  }
+}
+
+function readImage(data, file) {
+  const image = asString(data.image);
+  if (!image) return {};
+  checkImagePath(image, 'image', file);
+  const imageAlt = asString(data.imageAlt);
+  if (!imageAlt) {
+    throw new Error(`${file}: "image" needs "imageAlt" text`);
+  }
+  const imageDark = asString(data.imageDark);
+  if (imageDark) {
+    checkImagePath(imageDark, 'imageDark', file);
+  }
+  return imageDark ? { image, imageAlt, imageDark } : { image, imageAlt };
 }
 
 export function buildFindings() {

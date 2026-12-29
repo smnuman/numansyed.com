@@ -1,7 +1,5 @@
-import { hasValidSession, postsConfigured } from '../../server/editorAuth.js';
+import { BRANCH, HttpError, authorize, base64ToUtf8, encodePath, github, handleErrors, json, utf8ToBase64 } from '../../server/githubContent.js';
 
-const REPO = 'smnuman/numansyed.com';
-const BRANCH = 'main';
 const SECTIONS = ['blog', 'findings', 'garden', 'til', 'reviews'];
 const SECTION_LABELS = {
   blog: 'blog',
@@ -28,70 +26,6 @@ const MANAGED_KEYS = {
   til: [...COMMON_KEYS, 'date', 'display_date', 'tags', 'format'],
   reviews: [...COMMON_KEYS, 'date', 'display_date', 'excerpt', 'category', 'rating', 'format'],
 };
-
-class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
-  });
-}
-
-function utf8ToBase64(text) {
-  const bytes = new TextEncoder().encode(text);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(binary);
-}
-
-function base64ToUtf8(base64) {
-  const binary = atob(String(base64).replace(/\s+/g, ''));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
-}
-
-async function authorize(request, env) {
-  if (!postsConfigured(env)) {
-    throw new HttpError(503, 'Editor API is not configured');
-  }
-  if (!(await hasValidSession(request, env.SESSION_SECRET))) {
-    throw new HttpError(401, 'Sign in with GitHub to use the editor');
-  }
-}
-
-function githubHeaders(env) {
-  return {
-    Authorization: 'Bearer ' + env.GITHUB_TOKEN,
-    Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'numansyed-com-editor',
-  };
-}
-
-async function github(env, path, init = {}) {
-  return fetch('https://api.github.com/repos/' + REPO + path, {
-    ...init,
-    headers: { ...githubHeaders(env), ...(init.headers || {}) },
-  });
-}
-
-function encodePath(path) {
-  return path.split('/').map(encodeURIComponent).join('/');
-}
 
 function contentDir(section) {
   return 'content/' + section;
@@ -622,10 +556,29 @@ async function listDrafts(env) {
   return json({ drafts });
 }
 
+async function listReviewQueue(env) {
+  const files = await listMarkdownFiles(env);
+  const items = [];
+  for (const section of SECTIONS) {
+    const loaded = await Promise.all(filesInSection(files, section).map((file) => readFile(env, file.path)));
+    for (const file of loaded) {
+      if (!file || isDraftContent(file.content)) continue;
+      const info = describeFile(section, file);
+      if (info.visibility === 'public') continue;
+      items.push({ section, slug: info.slug, title: info.title, date: info.date, displayDate: info.display_date, visibility: info.visibility, path: file.path });
+    }
+  }
+  items.sort((a, b) => (a.date === b.date ? (a.section + a.slug).localeCompare(b.section + b.slug) : a.date < b.date ? 1 : -1));
+  return json({ items });
+}
+
 async function handleGet(request, env) {
   const params = new URL(request.url).searchParams;
   if (params.get('drafts') === '1') {
     return listDrafts(env);
+  }
+  if (params.get('review') === '1') {
+    return listReviewQueue(env);
   }
   const section = normalizeSection(params.get('section'), 'blog');
   const slug = params.get('slug') || '';
@@ -912,19 +865,9 @@ async function handlePost(request, env) {
   return saveMainFile(env, fields, state);
 }
 
-async function handle(context) {
-  const { request, env } = context;
-  try {
-    await authorize(request, env);
-    if (request.method === 'GET') return await handleGet(request, env);
-    if (request.method === 'POST') return await handlePost(request, env);
-    return json({ error: 'Method not allowed' }, 405);
-  } catch (error) {
-    if (error instanceof HttpError) {
-      return json({ error: error.message }, error.status);
-    }
-    return json({ error: 'Unexpected server error' }, 500);
-  }
-}
-
-export const onRequest = handle;
+export const onRequest = ({ request, env }) => handleErrors(async () => {
+  await authorize(request, env);
+  if (request.method === 'GET') return handleGet(request, env);
+  if (request.method === 'POST') return handlePost(request, env);
+  return json({ error: 'Method not allowed' }, 405);
+});

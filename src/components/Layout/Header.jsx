@@ -1,185 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { blogPosts } from '../../data/blogPosts';
 import { useEditorSignedIn } from '../EditorAuth/EditLink';
-import { WRITE_MENU_SECTIONS, WRITE_SECTION_EVENT, readWriteSection, rememberWriteSection } from '../../pages/EditorPage/editorSections';
-import OwnerSignIn from './OwnerSignIn';
+import { useSiteConfig } from '../../config/siteConfig';
+import { shownSections } from '../../config/siteConfigSchema';
+import AvatarMenu from './AvatarMenu';
 import styles from './Header.module.css';
 
-const ComposeIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z" />
-  </svg>
-);
+const NAV_ITEMS = {
+  blog: { label: 'Blog', title: 'Thoughts, tutorials, and lessons learned.' },
+  findings: { label: 'Findings', title: 'Newsletter digests, written as short notes worth keeping.' },
+  garden: { label: 'Garden', title: 'Ideas growing at their own pace — from seedlings to evergreen notes.' },
+  til: { label: 'TIL', title: 'Bite-sized things I pick up every day.' },
+  reviews: { label: 'Reviews', title: 'My thoughts on books, software, hardware, and more.' },
+};
 
-
-const WriteMenu = ({ wrapperClass, buttonClass, routeKey, onNavigate }) => {
-  const [open, setOpen] = useState(false);
-  const wrapperRef = useRef(null);
-  const buttonRef = useRef(null);
-  const menuRef = useRef(null);
-  const dismissed = useRef(false);
-  const menuId = React.useId();
-  const navigate = useNavigate();
-  const [current, setCurrent] = useState(() => readWriteSection());
-
-  useEffect(() => {
-    const sync = () => setCurrent(readWriteSection());
-    sync();
-    window.addEventListener(WRITE_SECTION_EVENT, sync);
-    return () => window.removeEventListener(WRITE_SECTION_EVENT, sync);
-  }, [routeKey]);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [routeKey]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (e) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        dismissed.current = true;
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    const onMove = (e) => {
-      if (dismissed.current && wrapperRef.current && !wrapperRef.current.contains(e.target)) dismissed.current = false;
-    };
-    document.addEventListener('pointermove', onMove);
-    return () => document.removeEventListener('pointermove', onMove);
-  }, []);
-
-  const items = () => [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])];
-
-  const focusItem = (index) => {
-    requestAnimationFrame(() => {
-      const list = items();
-      if (list.length) list[(index + list.length) % list.length].focus();
-    });
-  };
-
-  const onButtonKeyDown = (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      setOpen(true);
-      focusItem(e.key === 'ArrowDown' ? 0 : -1);
-    }
-  };
-
-  const onMenuKeyDown = (e) => {
-    const list = items();
-    const index = list.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      focusItem(index + 1);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      focusItem(index - 1);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      focusItem(0);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      focusItem(-1);
-    } else if (e.key === 'Tab') {
-      setOpen(false);
-    }
-  };
-
-  const onButtonClick = (e) => {
-    const touch = e.detail > 0 && window.matchMedia('(pointer: coarse)').matches;
-    if (touch) {
-      if (open) {
-        dismissed.current = true;
-        setOpen(false);
-      } else {
-        dismissed.current = false;
-        setOpen(true);
-      }
-      return;
-    }
-    setOpen(false);
-    onNavigate?.();
-    navigate('/write?section=' + readWriteSection());
-  };
-
-
-  const onPointerEnter = (e) => {
-    if (e.pointerType === 'mouse' && !dismissed.current) setOpen(true);
-  };
-
-  const onPointerLeave = (e) => {
-    if (e.pointerType !== 'mouse') return;
-    dismissed.current = false;
-    if (wrapperRef.current && wrapperRef.current.contains(document.activeElement) && document.activeElement !== buttonRef.current) return;
-    setOpen(false);
-  };
-
-  const onBlur = (e) => {
-    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-  };
-
+const Logo = ({ title, onClick }) => {
+  const space = title.indexOf(' ');
+  const first = space > 0 ? title.slice(0, space) : title;
+  const rest = space > 0 ? title.slice(space + 1) : '';
   return (
-    <div
-      className={wrapperClass ? styles.writeMenu + ' ' + wrapperClass : styles.writeMenu}
-      ref={wrapperRef}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
-      onBlur={onBlur}
-    >
-      <button
-        type="button"
-        ref={buttonRef}
-        className={buttonClass}
-        title="Write"
-        aria-label="Write"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={onButtonClick}
-        onKeyDown={onButtonKeyDown}
-      >
-        <ComposeIcon />
-      </button>
-      {open && (
-        <div className={styles.writeDropdown}>
-          <div className={styles.writeMenuList} role="menu" id={menuId} aria-label="Write in section" ref={menuRef} onKeyDown={onMenuKeyDown}>
-            {WRITE_MENU_SECTIONS.map((section) => (
-              <Link
-                key={section.id}
-                to={section.to}
-                role="menuitem"
-                className={styles.writeMenuItem}
-                onClick={() => {
-                  rememberWriteSection(section.id);
-                  setCurrent(section.id);
-                  setOpen(false);
-                  onNavigate?.();
-                }}
-                aria-current={section.id === current ? 'true' : undefined}
-              >
-                <span>{section.label}</span>
-                <span className={styles.writeMenuCheck} aria-hidden="true">{section.id === current ? '\u2713' : ''}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+    <Link to="/" className={styles.logo} onClick={onClick}>
+      <span className={styles.numan}>{first}</span>
+      {rest && <span className={styles.syed}>{rest}</span>}
+    </Link>
   );
 };
 
@@ -192,11 +36,15 @@ const Header = ({ toggleTheme, currentTheme }) => {
   const searchContainerRef = useRef(null);
   const location = useLocation();
   const signedIn = useEditorSignedIn();
+  const config = useSiteConfig();
+  const sections = shownSections(config);
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const closeMenu = () => setMenuOpen(false);
 
   const isActive = (path) => location.pathname === path;
+  const inSection = (path) => isActive(path) || location.pathname.startsWith(path + '/');
+  const activeStyle = { color: 'var(--color-text-primary)' };
 
   const fuzzyMatch = (text, query) => {
     const textLower = text.toLowerCase();
@@ -234,7 +82,7 @@ const Header = ({ toggleTheme, currentTheme }) => {
       return;
     }
 
-    const results = blogPosts
+    const results = (sections.includes('blog') ? blogPosts : [])
       .map(post => {
         const titleMatch = fuzzyMatch(post.title, query);
         const excerptMatch = fuzzyMatch(post.excerpt, query);
@@ -320,75 +168,27 @@ const Header = ({ toggleTheme, currentTheme }) => {
     <header className={styles.header}>
       <div className={`${styles.headerContainer} container`}>
         <div className={styles.leftSection}>
-          <Link to="/" className={styles.logo} onClick={closeMenu}>
-            <span className={styles.numan}>Numan</span>
-            <span className={styles.syed}>Syed</span>
-          </Link>
-          
+          <Logo title={config.site.title} onClick={closeMenu} />
+
           <nav className={`${styles.nav} ${menuOpen ? styles.open : ''}`}>
-            <Link 
-              to="/" 
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/') ? { color: 'var(--color-text-primary)' } : {}}
-            >
+            <Link to="/" className={styles.navLink} onClick={closeMenu} style={isActive('/') ? activeStyle : {}}>
               Home
             </Link>
-            <Link 
-              to="/blog" 
-              title="Thoughts, tutorials, and lessons learned."
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/blog') || location.pathname.startsWith('/blog/') ? { color: 'var(--color-text-primary)' } : {}}
-            >
-              Blog
-            </Link>
-            <Link 
-              to="/findings" 
-              title="Newsletter digests, written as short notes worth keeping."
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/findings') || location.pathname.startsWith('/findings/') ? { color: 'var(--color-text-primary)' } : {}}
-            >
-              Findings
-            </Link>
-            <Link 
-              to="/garden" 
-              title="Ideas growing at their own pace — from seedlings to evergreen notes."
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/garden') || location.pathname.startsWith('/garden/') ? { color: 'var(--color-text-primary)' } : {}}
-            >
-              Garden
-            </Link>
-            <Link 
-              to="/til" 
-              title="Bite-sized things I pick up every day."
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/til') ? { color: 'var(--color-text-primary)' } : {}}
-            >
-              TIL
-            </Link>
-            <Link 
-              to="/reviews" 
-              title="My thoughts on books, software, hardware, and more."
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/reviews') ? { color: 'var(--color-text-primary)' } : {}}
-            >
-              Reviews
-            </Link>
-            <Link 
-              to="/about" 
-              title="Hi, I'm Numan Syed"
-              className={styles.navLink} 
-              onClick={closeMenu}
-              style={isActive('/about') ? { color: 'var(--color-text-primary)' } : {}}
-            >
+            {sections.map((id) => (
+              <Link
+                key={id}
+                to={'/' + id}
+                title={NAV_ITEMS[id].title}
+                className={styles.navLink}
+                onClick={closeMenu}
+                style={inSection('/' + id) ? activeStyle : {}}
+              >
+                {NAV_ITEMS[id].label}
+              </Link>
+            ))}
+            <Link to="/about" title={"Hi, I'm " + config.site.title} className={styles.navLink} onClick={closeMenu} style={isActive('/about') ? activeStyle : {}}>
               About
             </Link>
-            <OwnerSignIn signedIn={signedIn} variant="menu" onNavigate={closeMenu} />
           </nav>
         </div>
 
@@ -416,8 +216,8 @@ const Header = ({ toggleTheme, currentTheme }) => {
                       <div className={styles.searchResultTitle}>{post.title}</div>
                       <div className={styles.searchResultMeta}>
                         <span>{post.date}</span>
-                        <span>·</span>
-                        <span>{post.readTime}</span>
+                        {config.display.readingTime && <span>·</span>}
+                        {config.display.readingTime && <span>{post.readTime}</span>}
                       </div>
                       {post.tags && post.tags.length > 0 && (
                         <div className={styles.searchResultTags}>
@@ -453,10 +253,6 @@ const Header = ({ toggleTheme, currentTheme }) => {
             </button>
           </div>
           
-          {signedIn && (
-            <WriteMenu buttonClass={styles.writeButton} routeKey={location.pathname + location.search} onNavigate={closeMenu} />
-          )}
-          
           <button onClick={toggleTheme} className={styles.themeToggle} aria-label="Toggle theme">
             {currentTheme === 'light' ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -477,19 +273,13 @@ const Header = ({ toggleTheme, currentTheme }) => {
             )}
           </button>
           
-          <OwnerSignIn signedIn={signedIn} />
-
-          <Link to="/about" className={styles.avatar} title="About Numan" aria-label="About Numan">
-            <span className={styles.avatarInitial}>N</span>
-          </Link>
+          <AvatarMenu signedIn={signedIn} />
         </div>
 
-        {signedIn && (
-          <WriteMenu wrapperClass={styles.writeMenuMobile} buttonClass={styles.writeButtonMobile} routeKey={location.pathname + location.search} onNavigate={closeMenu} />
-        )}
+        <AvatarMenu signedIn={signedIn} variant="phone" onNavigate={closeMenu} />
 
-        <button 
-          className={styles.menuToggle} 
+        <button
+          className={styles.menuToggle}
           onClick={toggleMenu}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}

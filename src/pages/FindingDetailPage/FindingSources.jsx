@@ -1,8 +1,10 @@
 import React from 'react';
-import { formatSourceDateTime, sourceLabel, sourceType } from '../../data/findingSources';
+import { sourceDateText, sourceLabel, sourceType } from '../../data/findingSources';
+import { useSiteConfig } from '../../config/siteConfig';
 import styles from './FindingSources.module.css';
 
 const FindingSources = ({ sources }) => {
+  const { findings } = useSiteConfig();
   if (!sources?.length) return null;
   return (
     <div className={styles.sourcesSection}>
@@ -10,11 +12,11 @@ const FindingSources = ({ sources }) => {
       <ul className={styles.sourcesList}>
         {sources.map((source, index) => {
           const label = sourceLabel(source);
-          const type = sourceType(source.type);
-          const date = formatSourceDateTime(source.date, source.zone);
+          const type = sourceType(source.type, findings.defaultSourceType);
+          const date = sourceDateText(source.date, source.zone, findings.sourceDate);
           return (
             <li key={label + '-' + index} className={styles.sourceItem}>
-              <abbr className={styles.typeTag} title={type.label} aria-label={type.label}>{type.short}</abbr>
+              {findings.showSourceType && <abbr className={styles.typeTag} title={type.label} aria-label={type.label}>{type.short}</abbr>}
               <span className={styles.sourceMain}>
                 {source.url ? (
                   <a href={source.url} className={styles.sourceLink} target="_blank" rel="noopener noreferrer">

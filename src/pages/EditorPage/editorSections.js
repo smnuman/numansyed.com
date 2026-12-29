@@ -39,16 +39,25 @@ export const WRITE_MENU_SECTIONS = SECTIONS.map((section) => ({
   to: '/write?section=' + section.id,
 }));
 
+export function writeMenuSections(order) {
+  if (!Array.isArray(order)) return WRITE_MENU_SECTIONS;
+  return order.map((id) => WRITE_MENU_SECTIONS.find((section) => section.id === id)).filter(Boolean);
+}
+
 export const WRITE_SECTION_KEY = 'editor_write_section';
 export const WRITE_SECTION_EVENT = 'editor-write-section-change';
-export const DEFAULT_WRITE_SECTION = 'til';
+const DEFAULT_WRITE_SECTION = 'til';
 
-export function readWriteSection() {
+function validDefault(fallback) {
+  return SECTION_IDS.includes(fallback) ? fallback : DEFAULT_WRITE_SECTION;
+}
+
+export function readWriteSection(fallback) {
   try {
     const stored = window.sessionStorage.getItem(WRITE_SECTION_KEY);
-    return SECTION_IDS.includes(stored) ? stored : DEFAULT_WRITE_SECTION;
+    return SECTION_IDS.includes(stored) ? stored : validDefault(fallback);
   } catch {
-    return DEFAULT_WRITE_SECTION;
+    return validDefault(fallback);
   }
 }
 
@@ -68,18 +77,18 @@ export function rememberWriteSection(section) {
   announceWriteSection(section);
 }
 
-export function clearWriteSection() {
+export function clearWriteSection(fallback) {
   try {
     window.sessionStorage.removeItem(WRITE_SECTION_KEY);
   } catch {
     return;
   }
-  announceWriteSection(DEFAULT_WRITE_SECTION);
+  announceWriteSection(validDefault(fallback));
 }
 
-export function newPostSection(querySection, storedSection) {
+export function newPostSection(querySection, storedSection, fallback) {
   if (SECTION_IDS.includes(querySection)) return querySection;
-  return SECTION_IDS.includes(storedSection) ? storedSection : DEFAULT_WRITE_SECTION;
+  return SECTION_IDS.includes(storedSection) ? storedSection : validDefault(fallback);
 }
 
 export function editRouteSection(routeSection) {

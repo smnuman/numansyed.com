@@ -3,30 +3,33 @@ import { Link } from 'react-router-dom';
 import { blogPosts } from '../../data/blogPosts';
 import { gardenNotes, statusInfo } from '../../data/gardenNotes';
 import { tilEntries } from '../../data/tilEntries';
+import { useSiteConfig } from '../../config/siteConfig';
+import { homeSectionShown } from '../../config/siteConfigSchema';
 import styles from './HomePage.module.css';
 
 const HomePage = () => {
+  const config = useSiteConfig();
+  const showReadTime = config.display.readingTime;
   return (
     <div className={styles.homePage}>
       <div className={styles.heroSection}>
-        <h1 className={styles.heroTitle}>Numan Syed</h1>
-        <p className={styles.heroSubtitle}>
-          Software engineer, writer, and chronic tinkerer. Writing about systems programming, developer tooling, and lessons from breaking things.
-        </p>
+        <h1 className={styles.heroTitle}>{config.site.title}</h1>
+        {config.site.intro && <p className={styles.heroSubtitle}>{config.site.intro}</p>}
       </div>
 
-      <section className={styles.mainContent}>
+      {homeSectionShown(config, 'blog') && (
+      <section className={styles.mainContent} data-home-section="blog">
         <h2 className={styles.sectionTitle}>Latest Stories</h2>
         
         <div className={styles.postList}>
           {blogPosts.map((post) => (
             <article key={post.slug} className={styles.postCard}>
               <div className={styles.postMeta}>
-                <span className={styles.authorName}>Numan Syed</span>
+                <span className={styles.authorName}>{config.site.title}</span>
                 <span className={styles.metaDot}>·</span>
                 <span className={styles.postDate}>{post.date}</span>
-                <span className={styles.metaDot}>·</span>
-                <span className={styles.readTime}>{post.readTime}</span>
+                {showReadTime && <span className={styles.metaDot}>·</span>}
+                {showReadTime && <span className={styles.readTime}>{post.readTime}</span>}
               </div>
               
               <Link to={`/blog/${post.slug}`} className={styles.postTitleLink}>
@@ -55,8 +58,10 @@ const HomePage = () => {
           View all stories
         </Link>
       </section>
+      )}
 
-      <section className={styles.mainContent}>
+      {homeSectionShown(config, 'garden') && (
+      <section className={styles.mainContent} data-home-section="garden">
         <h2 className={styles.sectionTitle}>From the Garden</h2>
         
         <div className={styles.gardenGrid}>
@@ -75,8 +80,10 @@ const HomePage = () => {
           Explore the garden
         </Link>
       </section>
+      )}
 
-      <section className={styles.mainContent}>
+      {homeSectionShown(config, 'til') && (
+      <section className={styles.mainContent} data-home-section="til">
         <h2 className={styles.sectionTitle}>Recently Learned</h2>
         
         <div className={styles.tilList}>
@@ -89,9 +96,10 @@ const HomePage = () => {
         </div>
 
         <Link to="/til" className={styles.viewAllPosts}>
-          View all TILs
+          View all Today I learned entries
         </Link>
       </section>
+      )}
     </div>
   );
 };

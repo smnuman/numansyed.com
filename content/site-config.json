@@ -1,0 +1,52 @@
+{
+  "writing": {
+    "defaultSection": "til",
+    "defaultVisibility": "public",
+    "editorMode": "rich",
+    "spellCheck": true
+  },
+  "sections": {
+    "order": [
+      "blog",
+      "findings",
+      "garden",
+      "til",
+      "reviews"
+    ],
+    "enabled": {
+      "blog": true,
+      "findings": true,
+      "garden": true,
+      "til": true,
+      "reviews": true
+    },
+    "comments": {
+      "blog": true,
+      "reviews": true
+    }
+  },
+  "display": {
+    "home": {
+      "blog": true,
+      "garden": true,
+      "til": true
+    },
+    "readingTime": true
+  },
+  "findings": {
+    "showSourceType": true,
+    "sourceDate": "datetime",
+    "defaultSourceType": "newsletter"
+  },
+  "site": {
+    "title": "Numan Syed",
+    "tagline": "Software engineer, writer, and chronic tinkerer.",
+    "intro": "Software engineer, writer, and chronic tinkerer. Writing about systems programming, developer tooling, and lessons from breaking things.",
+    "avatarUrl": "",
+    "social": {
+      "github": "https://github.com",
+      "linkedin": "https://linkedin.com",
+      "email": "hello@numansyed.com"
+    }
+  }
+}

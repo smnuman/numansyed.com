@@ -49,7 +49,7 @@ const ReviewDetailPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'review-' + review.slug} />
+        <GiscusComments slug={'review-' + review.slug} section="reviews" />
       </article>
     </div>
   );

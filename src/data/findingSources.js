@@ -6,8 +6,13 @@ const TYPES = {
   subscription: { short: 'S', label: 'Subscription' },
 };
 
-export function sourceType(type) {
-  return TYPES[type] || TYPES.newsletter;
+export function sourceType(type, fallback = 'newsletter') {
+  return TYPES[type] || TYPES[fallback] || TYPES.newsletter;
+}
+
+export function sourceDateText(value, zone, mode = 'datetime') {
+  if (mode === 'hidden') return '';
+  return mode === 'date' ? formatSourceDate(value) : formatSourceDateTime(value, zone);
 }
 
 export function formatSourceDate(value) {

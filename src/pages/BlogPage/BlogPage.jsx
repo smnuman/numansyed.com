@@ -1,9 +1,11 @@
 import React from 'react';
+import { useSiteConfig } from '../../config/siteConfig';
 import { Link, useSearchParams } from 'react-router-dom';
 import { blogPosts, popularPosts, allTopics } from '../../data/blogPosts';
 import styles from './BlogPage.module.css';
 
 const BlogPage = () => {
+  const showReadTime = useSiteConfig().display.readingTime;
   const [searchParams] = useSearchParams();
   const topic = searchParams.get('topic');
   
@@ -32,8 +34,8 @@ const BlogPage = () => {
                   <span className={styles.authorName}>Numan Syed</span>
                   <span className={styles.metaDot}>·</span>
                   <span className={styles.postDate}>{post.date}</span>
-                  <span className={styles.metaDot}>·</span>
-                  <span className={styles.readTime}>{post.readTime}</span>
+                  {showReadTime && <span className={styles.metaDot}>·</span>}
+                  {showReadTime && <span className={styles.readTime}>{post.readTime}</span>}
                 </div>
                 
                 <Link to={`/blog/${post.slug}`} className={styles.postTitleLink}>

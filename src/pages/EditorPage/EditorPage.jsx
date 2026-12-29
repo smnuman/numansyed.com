@@ -9,6 +9,7 @@ import { applyMarkdownFormat, shortcutAction } from './markdownToolbar';
 import { requestedVisibilityChange, pendingVisibilityText } from './visibilityRequest';
 import { SECTIONS, SECTION_IDS, sectionLabel, authMessage, newPostSection, editRouteSection, readWriteSection, rememberWriteSection, VISIBILITY_OPTIONS, normalizeVisibility } from './editorSections';
 import RichEditor from '../../components/RichEditor/RichEditor';
+import { useSiteConfig } from '../../config/siteConfig';
 import { defaultEditorMode, richModeNote } from '../../components/RichEditor/markdownCodec';
 import { findingNiches } from '../../data/findings';
 import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
@@ -91,7 +92,7 @@ function versionsFrom(data) {
   };
 }
 
-const emptyForm = (section) => ({
+const emptyForm = (section, visibility = 'public') => ({
   section,
   title: '',
   slug: '',
@@ -107,7 +108,7 @@ const emptyForm = (section) => ({
   rating: '5',
   body: '',
   format: 'markdown',
-  visibility: 'public',
+  visibility,
 });
 
 function formFromData(data, routeSlug, sourceSection) {
@@ -231,7 +232,8 @@ const LivePreview = ({ form, readTime, displayDateText }) => {
 
 const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility, signOut, markSignedOut, markUnconfigured }) => {
   const editing = Boolean(routeSlug);
-  const [form, setForm] = useState(() => emptyForm(initialSection));
+  const { writing } = useSiteConfig();
+  const [form, setForm] = useState(() => emptyForm(initialSection, writing.defaultVisibility));
   const [slugTouched, setSlugTouched] = useState(false);
   const [versions, setVersions] = useState({ livePath: '', liveSha: '', draftPath: '', draftSha: '', hasLiveVersion: false, hasDraftEdit: false });
   const [saved, setSaved] = useState({ exists: false, draft: false, readTime: '', displayDate: '' });
@@ -239,7 +241,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState('');
   const [status, setStatus] = useState(null);
-  const [mode, setMode] = useState('rich');
+  const [mode, setMode] = useState(writing.editorMode);
   const [creatingNiche, setCreatingNiche] = useState(false);
   const [newNiche, setNewNiche] = useState('');
   const modeChosen = useRef(false);
@@ -252,10 +254,10 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
 
   useEffect(() => {
     if (!editing) {
-      setForm(emptyForm(initialSection));
+      setForm(emptyForm(initialSection, writing.defaultVisibility));
       setCreatingNiche(false);
       setNewNiche('');
-      setMode('rich');
+      setMode(writing.editorMode);
       setLoading(false);
       return undefined;
     }
@@ -647,6 +649,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           <RichEditor
             value={form.body}
             disabled={busy}
+            spellCheck={writing.spellCheck}
             placeholder="Tell your story..."
             onChange={(body) => setForm((prev) => ({ ...prev, body }))}
           />
@@ -660,7 +663,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               onChange={update('body')}
               onKeyDown={onBodyKeyDown}
               placeholder={htmlPost ? 'HTML content' : 'Tell your story...'}
-              spellCheck={!htmlPost}
+              spellCheck={!htmlPost && writing.spellCheck}
               aria-label="Post body"
             />
           </div>
@@ -708,7 +711,8 @@ const EditorPage = () => {
   const { auth, signOut, markSignedOut, markUnconfigured } = useEditorAuth();
   const routeSection = editRouteSection(section);
   const querySection = searchParams.get('section');
-  const initialSection = newPostSection(querySection, readWriteSection());
+  const { writing } = useSiteConfig();
+  const initialSection = newPostSection(querySection, readWriteSection(writing.defaultSection), writing.defaultSection);
   const unknownSection = Boolean(section && !SECTION_IDS.includes(section));
 
   useEffect(() => {

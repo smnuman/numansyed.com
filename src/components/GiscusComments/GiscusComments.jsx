@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { useSiteConfig } from '../../config/siteConfig';
+import { commentsOn } from '../../config/siteConfigSchema';
 import styles from './GiscusComments.module.css';
 
 const env = import.meta.env;
@@ -12,12 +14,14 @@ function currentTheme() {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
-const GiscusComments = ({ slug }) => {
+const GiscusComments = ({ slug, section }) => {
   const containerRef = useRef(null);
+  const config = useSiteConfig();
+  const enabled = configured && (!section || commentsOn(config, section));
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!configured || !container) return undefined;
+    if (!enabled || !container) return undefined;
 
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';
@@ -57,9 +61,9 @@ const GiscusComments = ({ slug }) => {
       observer.disconnect();
       container.replaceChildren();
     };
-  }, [slug]);
+  }, [slug, enabled]);
 
-  if (!configured) return null;
+  if (!enabled) return null;
 
   return (
     <section className={styles.comments} aria-label="Comments">

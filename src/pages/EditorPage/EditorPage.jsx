@@ -325,6 +325,8 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   const [tab, setTab] = useState('write');
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState('');
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false);
   const [status, setStatus] = useState(null);
   const [mode, setMode] = useState(writing.editorMode);
   const [creatingNiche, setCreatingNiche] = useState(false);
@@ -484,12 +486,12 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
     if (problem) {
       setStatus({ kind: 'error', text: problem.text });
       if (problem.field) meta.reveal(problem.field);
-      return;
+      return { saved: false, focusMoved: Boolean(problem.field) };
     }
     const figures = countFigures(form.body);
     if (!allowFigureLoss && figures < loadedFigures.current) {
       setStatus({ kind: 'error', figureLoss: { draft }, text: figureLossText(loadedFigures.current, figures, draft) });
-      return;
+      return { saved: false };
     }
     setSaving(draft ? 'draft' : 'publish');
     setStatus({ kind: 'info', text: draft ? 'Saving draft to GitHub...' : 'Publishing to GitHub...' });
@@ -530,7 +532,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           kind: 'error',
           text: authMessage(response.status) || data.error || 'Saving failed (HTTP ' + response.status + ').',
         });
-        return;
+        return { saved: false };
       }
       setVersions(versionsFrom(data));
       setSaved((prev) => ({ ...prev, exists: true, draft, visibility: data.hasDraftEdit ? prev.visibility : form.visibility }));
@@ -552,11 +554,25 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
         section: data.section || form.section,
         moved,
       });
+      return { saved: true };
     } catch {
       setStatus({ kind: 'error', text: 'Could not reach the editor API.' });
+      return { saved: false };
     } finally {
       setSaving('');
     }
+  };
+
+  // Save draft & leave: the same save as Save Draft, then the same exit as Discard. On any failure the dialog closes and the editor stays.
+  const saveAndLeave = async () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    setLeaving(true);
+    const result = await submit(true, false);
+    leavingRef.current = false;
+    setLeaving(false);
+    if (result.saved) cancel.discard();
+    else cancel.keepEditing(!result.focusMoved);
   };
 
   if (loading) {
@@ -864,7 +880,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           </div>
         )}
       </form>
-      {cancel.confirming && <CancelDialog onKeep={cancel.keepEditing} onDiscard={cancel.discard} />}
+      {cancel.confirming && <CancelDialog onKeep={cancel.keepEditing} onDiscard={cancel.discard} onSave={saveAndLeave} canSave={!busy || leaving} saving={leaving} restoreFocus={cancel.restoreFocus} />}
     </div>
   );
 };

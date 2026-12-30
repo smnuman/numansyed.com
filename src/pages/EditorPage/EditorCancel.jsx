@@ -19,6 +19,7 @@ export function useCancelEditor({ form, ready, resetKey, fallbackPath, previewKe
   const baseline = useRef('');
   const frozen = useRef(false);
   const [confirming, setConfirming] = useState(false);
+  const restoreFocus = useRef(true);
   const current = JSON.stringify(form);
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export function useCancelEditor({ form, ready, resetKey, fallbackPath, previewKe
   }, [ready]);
 
   const leave = () => {
+    restoreFocus.current = true;
     setConfirming(false);
     clearPreview(previewKey);
     if (cameFromSite()) navigate(-1);
@@ -53,42 +55,61 @@ export function useCancelEditor({ form, ready, resetKey, fallbackPath, previewKe
     markClean: (saved) => {
       baseline.current = JSON.stringify(saved);
     },
+    restoreFocus,
     cancel: () => (frozen.current && current !== baseline.current ? setConfirming(true) : leave()),
-    keepEditing: () => setConfirming(false),
+    // A failed save that already moved focus to a field passes false, so closing the dialog leaves focus there.
+    keepEditing: (returnFocus = true) => {
+      restoreFocus.current = returnFocus !== false;
+      setConfirming(false);
+    },
     discard: leave,
   };
 }
 
-export const CancelDialog = ({ onKeep, onDiscard }) => {
+// Discard is the filled main button, but Keep editing holds the first focus and Esc, so a stray Enter or Esc never discards.
+// Save draft & leave runs the same save as Save Draft.
+export const CancelDialog = ({ onKeep, onDiscard, onSave, canSave, saving, restoreFocus }) => {
   const keepRef = useRef(null);
-  const discardRef = useRef(null);
 
   useEffect(() => {
     const opener = document.activeElement;
     keepRef.current?.focus();
-    return () => opener?.focus?.();
+    return () => {
+      if (restoreFocus?.current !== false) opener?.focus?.();
+    };
   }, []);
+
+  const keep = () => {
+    if (!saving) onKeep();
+  };
 
   const onKeyDown = (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      onKeep();
+      keep();
       return;
     }
     if (event.key !== 'Tab') return;
     event.preventDefault();
-    const next = document.activeElement === keepRef.current ? discardRef.current : keepRef.current;
-    next?.focus();
+    const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
+    if (!buttons.length) return;
+    const at = buttons.indexOf(document.activeElement);
+    const step = event.shiftKey ? -1 : 1;
+    buttons[(at + step + buttons.length) % buttons.length].focus();
   };
 
   return (
-    <div className={styles.dialogBackdrop} onMouseDown={(event) => event.target === event.currentTarget && onKeep()}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title" className={styles.dialog} onKeyDown={onKeyDown} data-cancel-dialog>
-        <p id="cancel-dialog-title" className={styles.dialogTitle}>Discard unsaved changes?</p>
+    <div className={styles.dialogBackdrop} onMouseDown={(event) => event.target === event.currentTarget && keep()}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title" aria-describedby="cancel-dialog-text" aria-busy={saving ? 'true' : undefined} className={styles.dialog} onKeyDown={onKeyDown} data-cancel-dialog>
+        <p id="cancel-dialog-title" className={styles.dialogTitle}>Leave with unsaved changes?</p>
+        <p id="cancel-dialog-text" className={styles.dialogText}>Save them as a draft before you go, or discard them.</p>
         <div className={styles.dialogActions}>
-          <button type="button" ref={discardRef} className={styles.dialogDiscard} onClick={onDiscard} data-cancel-discard>Discard</button>
-          <button type="button" ref={keepRef} className={styles.draftButton} onClick={onKeep} data-cancel-keep>Keep editing</button>
+          <button type="button" ref={keepRef} className={styles.dialogKeep} onClick={keep} disabled={saving} data-cancel-keep>Keep editing</button>
+          <button type="button" className={styles.draftButton} onClick={onSave} disabled={saving || !canSave} data-cancel-save>
+            {saving ? 'Saving...' : 'Save draft & leave'}
+          </button>
+          <button type="button" className={styles.dialogDiscard} onClick={onDiscard} disabled={saving} data-cancel-discard>Discard</button>
         </div>
       </div>
     </div>

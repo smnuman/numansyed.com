@@ -173,22 +173,26 @@
   background-color: #8c1d18;
 }
 
-/* Keep editing is the quiet choice: plain text, no fill or border. */
+/* Keep editing is outlined in the Publish green. Light mode uses the darker green for the text, as the Live Preview tab does, to keep AA contrast. */
 .dialogKeep {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--color-accent-hover);
   background: transparent;
-  border: none;
-  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-accent);
+  padding: var(--space-sm) var(--space-lg);
   border-radius: 99px;
   cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+:global([data-theme='dark']) .dialogKeep {
+  color: var(--color-accent);
 }
 
 .dialogKeep:hover:not(:disabled) {
-  color: var(--color-text-primary);
-  text-decoration: underline;
+  background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .dialogDiscard:disabled,

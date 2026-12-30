@@ -47,6 +47,10 @@
   gap: var(--space-sm);
 }
 
+.actions button {
+  white-space: nowrap;
+}
+
 .titleGroup {
   display: flex;
   align-items: center;
@@ -452,9 +456,13 @@
     flex-wrap: wrap;
   }
 
+  .actions {
+    gap: 6px;
+  }
+
   .actions .draftButton,
   .actions .saveButton {
-    padding: var(--space-sm) var(--space-md);
+    padding: var(--space-sm) 12px;
   }
 }
 

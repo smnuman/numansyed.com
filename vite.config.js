@@ -7,6 +7,7 @@ import { buildTil } from './scripts/build-til.mjs'
 import { buildReviews } from './scripts/build-reviews.mjs'
 import { noindexHeadersPlugin } from './scripts/noindex-headers.mjs'
 import { siteHeadPlugin } from './scripts/site-head.mjs'
+import { sitemapPlugin } from './scripts/sitemap.mjs'
 
 function contentPlugin(name, dir, build) {
   return {
@@ -72,6 +73,7 @@ export default defineConfig({
     contentPlugin('build-til', 'content/til', buildTil),
     contentPlugin('build-reviews', 'content/reviews', buildReviews),
     noindexHeadersPlugin('src/generated'),
+    sitemapPlugin('src/generated'),
     siteHeadPlugin(),
   ],
 })

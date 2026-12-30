@@ -15,6 +15,7 @@ import { getFindingBySlug } from '../../data/findings';
 import { readTimeText } from '../../data/readTime';
 import { previewKey, previewWindowName, writePreview } from '../PreviewPage/previewEntry';
 import { MetaFold, MetaSummary, useMetaFold } from './MetaFold';
+import { CancelDialog, useCancelEditor } from './EditorCancel';
 import findingStyles from '../FindingDetailPage/FindingDetailPage.module.css';
 import { findingNiches } from '../../data/findings';
 import { NEW_NICHE, nicheOptions, matchNiche, resolveNiche } from './nicheOptions';
@@ -437,9 +438,14 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
   };
 
   const meta = useMetaFold(editing);
+  const previewStorageKey = previewKey(editing ? sourceSection : form.section, editing ? routeSlug : '');
+  const leaveTo = editing
+    ? (versions.hasLiveVersion ? publicPath(sourceSection, routeSlug) : '/drafts')
+    : '/' + (SECTION_IDS.includes(initialSection) ? initialSection : '');
+  const cancel = useCancelEditor({ form, ready: !loading, resetKey: editing + '/' + sourceSection + '/' + routeSlug, fallbackPath: leaveTo, previewKey: previewStorageKey });
 
   const openPreview = () => {
-    const key = previewKey(editing ? sourceSection : form.section, editing ? routeSlug : '');
+    const key = previewStorageKey;
     const existing = form.section === 'findings' && editing ? getFindingBySlug(routeSlug) : null;
     writePreview(key, {
       ...form,
@@ -528,6 +534,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
       }
       setVersions(versionsFrom(data));
       setSaved((prev) => ({ ...prev, exists: true, draft, visibility: data.hasDraftEdit ? prev.visibility : form.visibility }));
+      cancel.markClean(form);
       loadedFigures.current = figures;
       const moved = !draft && editing && form.section !== sourceSection;
       setStatus({
@@ -578,7 +585,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
 
   return (
     <div className={styles.editorPage}>
-      <form className={tab === 'preview' ? styles.editorWide : styles.editor} onSubmit={save(false)}>
+      <form ref={cancel.formRef} className={tab === 'preview' ? styles.editorWide : styles.editor} onSubmit={save(false)}>
         <div className={styles.pageHeader}>
           <div className={styles.topBar}>
             <div className={styles.titleGroup}>
@@ -586,6 +593,9 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
               <span className={badge.published ? styles.badge : styles.badgeDraft} title={badge.note} data-editor-badge>{badge.text}</span>
             </div>
             <div className={styles.actions}>
+              <button type="button" className={styles.cancelButton} onClick={cancel.cancel} data-cancel-editor title="Leave without saving. Saved drafts and published posts are not touched.">
+                Cancel
+              </button>
               <button type="button" className={styles.draftButton} onClick={openPreview} data-open-preview title="Open this version in a new tab, as visitors would see it. Nothing is saved.">
                 Preview
               </button>
@@ -854,6 +864,7 @@ const Editor = ({ routeSlug, sourceSection, initialSection, requestedVisibility,
           </div>
         )}
       </form>
+      {cancel.confirming && <CancelDialog onKeep={cancel.keepEditing} onDiscard={cancel.discard} />}
     </div>
   );
 };

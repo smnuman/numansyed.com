@@ -67,3 +67,11 @@ export function readPreview(key) {
 export function writePreview(key, payload) {
   window.localStorage.setItem(PREVIEW_PREFIX + key, JSON.stringify({ ...payload, updatedAt: Date.now() }));
 }
+
+export function clearPreview(key) {
+  try {
+    window.localStorage.removeItem(PREVIEW_PREFIX + key);
+  } catch {
+    // Storage can be unavailable in private windows; there is then nothing to clear.
+  }
+}

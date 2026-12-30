@@ -2,6 +2,7 @@ import React, { Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
+import ScrollToTop from './components/Layout/ScrollToTop';
 import HomePage from './pages/HomePage/HomePage';
 import BlogPage from './pages/BlogPage/BlogPage';
 import BlogPostPage from './pages/BlogPostPage/BlogPostPage';
@@ -94,6 +95,7 @@ function App() {
   return (
     <ErrorBoundary variant="app">
       <Router>
+        <ScrollToTop />
         <div className="app-container">
           <Header toggleTheme={toggleTheme} currentTheme={theme} />
           <main>

@@ -155,11 +155,30 @@
   min-height: 36px;
 }
 
+/* Discard is the filled red button, in the site's error red (#b3261e, 6.5:1 with white text in both themes). */
 .dialogDiscard {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: #b3261e;
+  color: #ffffff;
+  background-color: #b3261e;
+  border: none;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.dialogDiscard:hover:not(:disabled) {
+  background-color: #8c1d18;
+}
+
+/* Keep editing is the quiet choice: plain text, no fill or border. */
+.dialogKeep {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
   background: transparent;
   border: none;
   padding: var(--space-sm) var(--space-md);
@@ -167,22 +186,21 @@
   cursor: pointer;
 }
 
-:global([data-theme='dark']) .dialogDiscard {
-  color: #f2b8b5;
-}
-
-.dialogDiscard:hover:not(:disabled) {
+.dialogKeep:hover:not(:disabled) {
+  color: var(--color-text-primary);
   text-decoration: underline;
 }
 
-.dialogDiscard:disabled {
+.dialogDiscard:disabled,
+.dialogKeep:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
 @media (max-width: 480px) {
+  /* Stacked: Discard on top, then Save draft & leave, then Keep editing. */
   .dialogActions {
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: stretch;
   }
 

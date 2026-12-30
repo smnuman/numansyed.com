@@ -66,7 +66,8 @@ export function useCancelEditor({ form, ready, resetKey, fallbackPath, previewKe
   };
 }
 
-// Keep editing is the safe default; Save draft & leave runs the same save as Save Draft; Discard is the quiet way out.
+// Discard is the filled main button, but Keep editing holds the first focus and Esc, so a stray Enter or Esc never discards.
+// Save draft & leave runs the same save as Save Draft.
 export const CancelDialog = ({ onKeep, onDiscard, onSave, canSave, saving, restoreFocus }) => {
   const keepRef = useRef(null);
 
@@ -104,7 +105,7 @@ export const CancelDialog = ({ onKeep, onDiscard, onSave, canSave, saving, resto
         <p id="cancel-dialog-title" className={styles.dialogTitle}>Leave with unsaved changes?</p>
         <p id="cancel-dialog-text" className={styles.dialogText}>Save them as a draft before you go, or discard them.</p>
         <div className={styles.dialogActions}>
-          <button type="button" ref={keepRef} className={styles.saveButton} onClick={keep} disabled={saving} data-cancel-keep>Keep editing</button>
+          <button type="button" ref={keepRef} className={styles.dialogKeep} onClick={keep} disabled={saving} data-cancel-keep>Keep editing</button>
           <button type="button" className={styles.draftButton} onClick={onSave} disabled={saving || !canSave} data-cancel-save>
             {saving ? 'Saving...' : 'Save draft & leave'}
           </button>

@@ -9,7 +9,7 @@ import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
 
-const BlogPostPage = () => {
+const BlogPostPage = ({ entry }) => {
   const config = useSiteConfig();
   const showReadTime = config.display.readingTime;
   const profile = config.site;
@@ -19,13 +19,13 @@ const BlogPostPage = () => {
     </div>
   );
   const { slug } = useParams();
-  const post = getBlogPostBySlug(slug);
+  const post = entry || getBlogPostBySlug(slug);
 
   if (!post) {
     return <NotFoundPage />;
   }
 
-  const readTime = post.readTime || '5 min read';
+  const readTime = showReadTime ? post.readTime : '';
   const tags = post.tags || [];
 
   return (
@@ -45,8 +45,8 @@ const BlogPostPage = () => {
               <div className={styles.authorMeta}>
                 <span className={styles.publishDate}>{post.date}</span>
                 <span className={styles.metaDot}>·</span>
-                {showReadTime && <span className={styles.readTime}>{readTime}</span>}
-                {showReadTime && <span className={styles.metaDot}>·</span>}
+                {readTime && <span className={styles.readTime}>{readTime}</span>}
+                {readTime && <span className={styles.metaDot}>·</span>}
                 <EditLink section="blog" slug={post.slug} className={styles.editLink} />
               </div>
             </div>
@@ -81,7 +81,7 @@ const BlogPostPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={post.slug} section="blog" />
+        {!entry && <GiscusComments slug={post.slug} section="blog" />}
       </article>
     </div>
   );

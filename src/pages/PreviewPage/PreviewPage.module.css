@@ -1,0 +1,22 @@
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 auto;
+  padding: var(--space-xs) var(--space-md);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-hover);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.empty {
+  max-width: 640px;
+  margin: var(--space-2xl) auto;
+  padding: 0 var(--space-lg);
+  font-family: var(--font-sans);
+  color: var(--color-text-secondary);
+}

@@ -2,10 +2,24 @@ import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { findings, findingNiches, formatFindingDate } from '../../data/findings';
 import styles from './FindingsPage.module.css';
+import { useSiteConfig } from '../../config/siteConfig';
+
+const StoryMeta = ({ finding, showReadTime }) => (
+  <div className={styles.storyMeta}>
+    <span className={styles.storyDate}>{formatFindingDate(finding.date)}</span>
+    <span className={styles.metaDot}>·</span>
+    {showReadTime && finding.readTime && <span data-read-time>{finding.readTime}</span>}
+    {showReadTime && finding.readTime && <span className={styles.metaDot}>·</span>}
+    <Link to={`/findings?niche=${encodeURIComponent(finding.niche)}`} className={styles.storyNiche}>
+      {finding.niche}
+    </Link>
+  </div>
+);
 
 const FindingsPage = () => {
   const [searchParams] = useSearchParams();
   const niche = searchParams.get('niche');
+  const showReadTime = useSiteConfig().display.readingTime;
 
   const filteredFindings = niche
     ? findings.filter((finding) => finding.niche === niche)
@@ -59,16 +73,7 @@ const FindingsPage = () => {
         <div className={styles.storyList}>
           {filteredFindings.map((finding) => (
             <article key={finding.slug} className={styles.storyItem}>
-              <div className={styles.storyMeta}>
-                <span className={styles.storyDate}>{formatFindingDate(finding.date)}</span>
-                <span className={styles.metaDot}>·</span>
-                <Link
-                  to={`/findings?niche=${encodeURIComponent(finding.niche)}`}
-                  className={styles.storyNiche}
-                >
-                  {finding.niche}
-                </Link>
-              </div>
+              <StoryMeta finding={finding} showReadTime={showReadTime} />
 
               <Link to={`/findings/${finding.slug}`} className={styles.storyTitleLink}>
                 <h2 className={styles.storyTitle}>{finding.title}</h2>

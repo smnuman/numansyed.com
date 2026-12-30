@@ -7,10 +7,12 @@ import EditLink from '../../components/EditorAuth/EditLink';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
+import { useSiteConfig } from '../../config/siteConfig';
 
-const GardenNotePage = () => {
+const GardenNotePage = ({ entry }) => {
   const { slug } = useParams();
-  const note = getGardenNoteBySlug(slug);
+  const note = entry || getGardenNoteBySlug(slug);
+  const showReadTime = useSiteConfig().display.readingTime;
 
   if (!note) {
     return <NotFoundPage />;
@@ -40,6 +42,8 @@ const GardenNotePage = () => {
             <span>Last updated: {note.lastUpdated}</span>
             <span className={styles.metaDot}>&middot;</span>
             <span>Planted: {note.created}</span>
+            {showReadTime && note.readTime && <span className={styles.metaDot}>&middot;</span>}
+            {showReadTime && note.readTime && <span data-read-time>{note.readTime}</span>}
             <EditLink section="garden" slug={note.slug} className={styles.editLink} />
           </div>
         </header>
@@ -99,7 +103,7 @@ const GardenNotePage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'garden-' + note.slug} section="garden" />
+        {!entry && <GiscusComments slug={'garden-' + note.slug} section="garden" />}
       </article>
     </div>
   );

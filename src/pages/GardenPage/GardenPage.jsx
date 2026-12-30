@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { gardenNotes, gardenTopics, statusInfo } from '../../data/gardenNotes';
 import styles from './GardenPage.module.css';
+import { useSiteConfig } from '../../config/siteConfig';
 
 const STATUS_OPTIONS = ['all', 'seedling', 'budding', 'evergreen'];
 
 const GardenPage = () => {
   const [searchParams] = useSearchParams();
   const topic = searchParams.get('topic');
+  const showReadTime = useSiteConfig().display.readingTime;
   const [statusFilter, setStatusFilter] = useState('all');
 
   const filteredNotes = gardenNotes.filter(note => {
@@ -88,6 +90,7 @@ const GardenPage = () => {
                 </div>
                 <span className={styles.lastUpdated}>
                   Last updated: {note.lastUpdated}
+                  {showReadTime && note.readTime && <span data-read-time>{' · ' + note.readTime}</span>}
                 </span>
               </div>
             </Link>

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
+import { readTimeText } from '../src/data/readTime.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'blog');
@@ -123,7 +124,7 @@ function parsePost(filePath) {
     date: asString(data.display_date) || formatDisplayDate(isoDate),
     isoDate,
     author: asString(data.author) || 'Numan Syed',
-    readTime: asString(data.read_time),
+    readTime: readTimeText(content, asString(data.format)),
     excerpt: asString(data.excerpt),
     tags: normalizeTags(data.tags, filePath),
     content: asString(data.search_text),

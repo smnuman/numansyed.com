@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { reviews, renderStars } from '../../data/reviews';
 import styles from './ReviewsPage.module.css';
+import { useSiteConfig } from '../../config/siteConfig';
 
 const ReviewsPage = () => {
+  const showReadTime = useSiteConfig().display.readingTime;
   return (
     <div className={styles.reviewsPage + ' container'}>
       <h1 className={styles.pageTitle}>Reviews</h1>
@@ -20,7 +22,10 @@ const ReviewsPage = () => {
                 <span className={styles.reviewRating}>{renderStars(review.rating)} ({review.rating}/5)</span>
               </div>
               <p className={styles.reviewExcerpt}>{review.excerpt}</p>
-              <p className={styles.reviewDate}>Reviewed on: {review.date}</p>
+              <p className={styles.reviewDate}>
+                Reviewed on: {review.date}
+                {showReadTime && review.readTime && <span data-read-time>{' · ' + review.readTime}</span>}
+              </p>
               <Link to={'/reviews/' + review.slug} className={styles.readMoreLink}>
                 Read Full Review &rarr;
               </Link>

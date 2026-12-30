@@ -7,10 +7,12 @@ import EditLink from '../../components/EditorAuth/EditLink';
 import GiscusComments from '../../components/GiscusComments/GiscusComments';
 import VisibilityNotice from '../../components/VisibilityNotice/VisibilityNotice';
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
+import { useSiteConfig } from '../../config/siteConfig';
 
-const ReviewDetailPage = () => {
+const ReviewDetailPage = ({ entry }) => {
   const { slug } = useParams();
-  const review = getReviewBySlug(slug);
+  const review = entry || getReviewBySlug(slug);
+  const showReadTime = useSiteConfig().display.readingTime;
 
   if (!review) {
     return <NotFoundPage />;
@@ -34,6 +36,8 @@ const ReviewDetailPage = () => {
             </span>
             <span className={styles.metaDot}>·</span>
             <span>Reviewed on: {review.date}</span>
+            {showReadTime && review.readTime && <span className={styles.metaDot}>·</span>}
+            {showReadTime && review.readTime && <span data-read-time>{review.readTime}</span>}
             <EditLink section="reviews" slug={review.slug} className={styles.editLink} />
           </div>
         </header>
@@ -49,7 +53,7 @@ const ReviewDetailPage = () => {
           </Link>
         </footer>
 
-        <GiscusComments slug={'review-' + review.slug} section="reviews" />
+        {!entry && <GiscusComments slug={'review-' + review.slug} section="reviews" />}
       </article>
     </div>
   );

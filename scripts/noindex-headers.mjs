@@ -27,8 +27,7 @@ export function noindexHeadersPlugin(generatedDir) {
     name: 'noindex-headers',
     apply: 'build',
     generateBundle() {
-      const paths = hiddenPaths(generatedDir);
-      if (paths.length === 0) return;
+      const paths = ['/preview', ...hiddenPaths(generatedDir)];
       const source = paths.map((p) => p + '\n  X-Robots-Tag: noindex, nofollow\n').join('');
       this.emitFile({ type: 'asset', fileName: '_headers', source });
     },

@@ -44,7 +44,7 @@ const ReviewQueue = ({ part = 'all', markSignedOut }) => {
         if (cancelled) return;
         if (response.status === 401) markSignedOut();
         if (!response.ok) {
-          setError(data.error || 'Could not load the review queue.');
+          setError(data.error || 'Could not load Post Review.');
           return;
         }
         setItems(Array.isArray(data.items) ? data.items.filter((item) => item && typeof item.section === 'string' && typeof item.slug === 'string') : []);
@@ -59,7 +59,7 @@ const ReviewQueue = ({ part = 'all', markSignedOut }) => {
 
   return (
     <section className={styles.card}>
-      <h2 className={styles.cardTitle}>{part === 'all' ? 'Review queue' : 'Review queue: ' + sectionLabel(part)}</h2>
+      <h2 className={styles.cardTitle}>{part === 'all' ? 'Post Review' : 'Post Review: ' + sectionLabel(part)}</h2>
       <p className={styles.cardHint}>
         Unlisted and private posts across all sections. Publish opens the post in the editor with Visibility set to
         Public; clicking Publish there makes it public.

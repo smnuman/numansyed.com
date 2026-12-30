@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { keepEntry, readVisibility } from './visibility.mjs';
 import { marked } from 'marked';
+import { readTimeText } from '../src/data/readTime.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'garden');
@@ -102,6 +103,7 @@ function parseNote({ data, content, filePath }) {
     lastUpdated: asString(data.last_updated) || created,
     created,
     excerpt: asString(data.excerpt),
+    readTime: readTimeText(content, asString(data.format)),
     tags: normalizeList(data.tags, 'tags', filePath),
     content: renderBody(content, asString(data.format)),
     connections: normalizeList(data.connections, 'connections', filePath),

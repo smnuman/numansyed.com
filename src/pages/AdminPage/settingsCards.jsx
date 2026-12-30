@@ -71,7 +71,7 @@ export const DisplayCard = ({ config, set }) => (
     {HOME_ROWS.map((row) => (
       <Toggle key={row.id} label={'Home: ' + row.label} name={'display.home.' + row.id} checked={config.display.home[row.id]} onChange={(value) => set(['display', 'home', row.id], value)} />
     ))}
-    <Toggle label="Show reading time" name="display.readingTime" checked={config.display.readingTime} onChange={(value) => set(['display', 'readingTime'], value)} hint="On Blog lists, Blog posts, the home page and search results." />
+    <Toggle label="Show reading time" name="display.readingTime" checked={config.display.readingTime} onChange={(value) => set(['display', 'readingTime'], value)} hint="Worked out from each post's text at about 200 words a minute. Shown on Blog, Findings, Garden and Reviews posts and lists, the home page and search results." />
   </Card>
 );
 

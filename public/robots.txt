@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /edit
+Disallow: /write
+Disallow: /preview
+Disallow: /profile
+Disallow: /drafts
+
+Sitemap: https://numansyed.com/sitemap.xml

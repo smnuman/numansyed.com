@@ -9,6 +9,8 @@ const SOURCES = [
   ['reviews.json', 'reviews', '/reviews/'],
 ];
 
+const CONTENT_TYPES = '/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n/robots.txt\n  Content-Type: text/plain; charset=utf-8\n';
+
 export function hiddenPaths(generatedDir) {
   const paths = [];
   for (const [file, key, prefix] of SOURCES) {
@@ -28,7 +30,7 @@ export function noindexHeadersPlugin(generatedDir) {
     apply: 'build',
     generateBundle() {
       const paths = ['/preview', ...hiddenPaths(generatedDir)];
-      const source = paths.map((p) => p + '\n  X-Robots-Tag: noindex, nofollow\n').join('');
+      const source = CONTENT_TYPES + paths.map((p) => p + '\n  X-Robots-Tag: noindex, nofollow\n').join('');
       this.emitFile({ type: 'asset', fileName: '_headers', source });
     },
   };

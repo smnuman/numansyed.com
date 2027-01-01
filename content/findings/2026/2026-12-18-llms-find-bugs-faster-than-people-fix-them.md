@@ -1,26 +1,25 @@
 ---
-title: LLMs find bugs faster than people fix them, and other notes from FAUN.dev
+title: "LLMs find bugs faster than people fix them, and other notes from FAUN.dev"
+slug: "llms-find-bugs-faster-than-people-fix-them"
 date: 2026-12-18
-slug: llms-find-bugs-faster-than-people-fix-them
-niche: AI & Tech
+niche: "AI & Tech"
 tags:
-  - newsletter
-  - software engineering
-  - ai coding agents
-  - developer tools
-excerpt: FAUN.dev's SoftwareEngineeringLinks issue of 16 December covers why AI bug finders don't close the gap on fixes, nine rules for running coding agents in a loop, and a handful of small developer tools.
-visibility: unlisted
+  - "newsletter"
+  - "software engineering"
+  - "ai coding agents"
+  - "developer tools"
+excerpt: "FAUN.dev's SoftwareEngineeringLinks issue of 16 December covers why AI bug finders don't close the gap on fixes, nine rules for running coding agents in a loop, and a handful of small developer tools."
+sources:
+  - newsletter: "FAUN.dev (SoftwareEngineeringLinks #559)"
+    sender: "community@faun.dev"
+    subject: "🐻 SoftwareEngineeringLinks | GitHub Sponsors paid out $60 of a $1,000 donation"
+    gmail_message_id: "1a28b40cde03f87b"
+    gmail_thread_id: "1a28b40cde03f87b"
+    date: "2026-12-18T22:23:29+00:00"
+    type: "newsletter"
 image: /images/findings/llms-find-bugs-faster-than-people-fix-them/header.svg
 imageDark: /images/findings/llms-find-bugs-faster-than-people-fix-them/header-dark.svg
 imageAlt: "Illustration with two panels: on the left, proving a bug with one failing test, marked quick; on the right, trusting a fix that must be right in every case, shown as a checklist of ticks"
-sources:
-  - newsletter: "FAUN.dev (SoftwareEngineeringLinks #559)"
-    sender: community@faun.dev
-    subject: "🐻 SoftwareEngineeringLinks | GitHub Sponsors paid out $60 of a $1,000 donation"
-    gmail_message_id: 1a28b40cde03f87b
-    gmail_thread_id: 1a28b40cde03f87b
-    date: "2026-12-18T22:23:29+00:00"
-    type: newsletter
 ---
 
 FAUN.dev's SoftwareEngineeringLinks, issue #559 dated 16 December 2026, says much of its week "is about trusting machines with code." Two pieces stood out to me: one on AI bug reports in PostgreSQL, and one on keeping coding agents from running in circles.

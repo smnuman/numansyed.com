@@ -1,25 +1,24 @@
 ---
-title: Stolen tokens, leaked keys and an unpatched JSON library
+title: "Stolen tokens, leaked keys and an unpatched JSON library"
+slug: "stolen-tokens-leaked-keys-unpatched-json-library"
 date: 2026-12-18
-slug: stolen-tokens-leaked-keys-unpatched-json-library
-niche: AI & Tech
+niche: "AI & Tech"
 tags:
-  - newsletter
-  - security
-  - devops
-excerpt: FAUN.dev's DevSecOpsLinks issue of 16 December collects a Redis signing-key swap, a CI scanner that harvested credentials, unpatched orjson flaws, and PostHog's breach advice.
-visibility: unlisted
+  - "newsletter"
+  - "security"
+  - "devops"
+excerpt: "FAUN.dev's DevSecOpsLinks issue of 16 December collects a Redis signing-key swap, a CI scanner that harvested credentials, unpatched orjson flaws, and PostHog's breach advice."
+sources:
+  - newsletter: "FAUN.dev (DevSecOpsLinks #559)"
+    sender: "community@faun.dev"
+    subject: "🐯 DevSecOpsLinks | Sony's A7 IV hides a backdoor unlocked by a 32-bit code"
+    gmail_message_id: "1a28b530c505d936"
+    gmail_thread_id: "1a28b530c505d936"
+    date: "2026-12-18T22:43:25+00:00"
+    type: "newsletter"
 image: /images/findings/stolen-tokens-leaked-keys-unpatched-json-library/header.svg
 imageDark: /images/findings/stolen-tokens-leaked-keys-unpatched-json-library/header-dark.svg
 imageAlt: "Illustration of three open boxes labelled CI, Prompts and Logs, each holding a key that has been left where it should not be"
-sources:
-  - newsletter: "FAUN.dev (DevSecOpsLinks #559)"
-    sender: community@faun.dev
-    subject: "🐯 DevSecOpsLinks | Sony's A7 IV hides a backdoor unlocked by a 32-bit code"
-    gmail_message_id: 1a28b530c505d936
-    gmail_thread_id: 1a28b530c505d936
-    date: "2026-12-18T22:43:25+00:00"
-    type: newsletter
 ---
 
 FAUN.dev's weekly DevSecOpsLinks, issue #559 dated 16 December 2026, opens by saying that several of the stories it picked "start with a stolen token or a leaked key." Reading through it, that theme holds up, and a few items are worth acting on.

@@ -1,33 +1,32 @@
 ---
-title: Not enough time, or not the right camera? Ali Abdaal on starting anyway
+title: "Not enough time, or not the right camera? Ali Abdaal on starting anyway"
+slug: "ali-abdaal-time-and-camera-excuses"
 date: 2026-12-23
-slug: ali-abdaal-time-and-camera-excuses
-niche: Productivity & Ideas
+niche: "Productivity & Ideas"
 tags:
-  - newsletter
-  - productivity
-  - systems
-  - youtube
-excerpt: Two Ali Abdaal newsletters from December answer the two excuses that keep people from starting a YouTube channel, lack of time and lack of gear, with systems and the phone you already own.
-visibility: unlisted
+  - "newsletter"
+  - "productivity"
+  - "systems"
+  - "youtube"
+excerpt: "Two Ali Abdaal newsletters from December answer the two excuses that keep people from starting a YouTube channel, lack of time and lack of gear, with systems and the phone you already own."
+sources:
+  - newsletter: "Ali Abdaal (CreatorNotes)"
+    sender: "ali@aliabdaal.com"
+    subject: "Stop waiting for the right camera. Just start."
+    gmail_message_id: "1a27e4e91e3b5244"
+    gmail_thread_id: "1a27e4e91e3b5244"
+    date: "2026-12-16T10:03:27+00:00"
+    type: "newsletter"
+  - newsletter: "Ali Abdaal (CreatorNotes)"
+    sender: "ali@aliabdaal.com"
+    subject: "How much time does YouTube actually take?"
+    gmail_message_id: "1a2a3a3153691eda"
+    gmail_thread_id: "1a2a3a3153691eda"
+    date: "2026-12-23T16:01:43+00:00"
+    type: "newsletter"
 image: /images/findings/ali-abdaal-time-and-camera-excuses/header.svg
 imageDark: /images/findings/ali-abdaal-time-and-camera-excuses/header-dark.svg
 imageAlt: "Illustration of a phone on a simple stand beside a small microphone, next to a calendar labelled every upload with several days ticked"
-sources:
-  - newsletter: Ali Abdaal (CreatorNotes)
-    sender: ali@aliabdaal.com
-    subject: Stop waiting for the right camera. Just start.
-    gmail_message_id: 1a27e4e91e3b5244
-    gmail_thread_id: 1a27e4e91e3b5244
-    date: "2026-12-16T10:03:27+00:00"
-    type: newsletter
-  - newsletter: Ali Abdaal (CreatorNotes)
-    sender: ali@aliabdaal.com
-    subject: How much time does YouTube actually take?
-    gmail_message_id: 1a2a3a3153691eda
-    gmail_thread_id: 1a2a3a3153691eda
-    date: "2026-12-23T16:01:43+00:00"
-    type: newsletter
 ---
 
 Two of Ali Abdaal's CreatorNotes emails this month deal with the reasons people give for not starting a YouTube channel. On 16 December he wrote about gear. On 23 December he wrote about time. Both come down to the same advice: start with what you have, and make the repeated decisions once.

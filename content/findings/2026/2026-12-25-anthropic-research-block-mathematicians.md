@@ -1,34 +1,33 @@
 ---
-title: Anthropic's research block reached mathematicians who don't work on codes
+title: "Anthropic's research block reached mathematicians who don't work on codes"
+slug: "anthropic-research-block-mathematicians"
 date: 2026-12-25
-slug: anthropic-research-block-mathematicians
-niche: AI & Tech
+niche: "AI & Tech"
 tags:
-  - newsletter
-  - ai policy
-  - math
-excerpt: AI Breakfast followed Anthropic's decision to stop public Claude models from helping with AI research, the backlash from Nvidia and others, and the new math filters in Opus 5.6 and Sonnet 5.6.
-visibility: unlisted
+  - "newsletter"
+  - "ai policy"
+  - "math"
+excerpt: "AI Breakfast followed Anthropic's decision to stop public Claude models from helping with AI research, the backlash from Nvidia and others, and the new math filters in Opus 5.6 and Sonnet 5.6."
+sources:
+  - newsletter: "AI Breakfast"
+    sender: "aibreakfast@mail.beehiiv.com"
+    subject: "Claude won't help you build its competition"
+    gmail_message_id: "1a298c64e65ced18"
+    gmail_thread_id: "1a298c64e65ced18"
+    url: "https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition"
+    date: "2026-12-21T13:24:22+00:00"
+    type: "newsletter"
+  - newsletter: "AI Breakfast"
+    sender: "aibreakfast@mail.beehiiv.com"
+    subject: "The “AI wedding” had a human accomplice"
+    gmail_message_id: "1a2af61a9f501aae"
+    gmail_thread_id: "1a2af61a9f501aae"
+    url: "https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice"
+    date: "2026-12-25T22:45:42+00:00"
+    type: "newsletter"
 image: /images/findings/anthropic-research-block-mathematicians/header.svg
 imageDark: /images/findings/anthropic-research-block-mathematicians/header-dark.svg
 imageAlt: "Illustration of a gate labelled research filters with a lowered striped barrier, turning away cards marked geometry and number theory, while a card marked coursework passes through on the other side"
-sources:
-  - newsletter: AI Breakfast
-    sender: aibreakfast@mail.beehiiv.com
-    subject: "Claude won't help you build its competition"
-    gmail_message_id: 1a298c64e65ced18
-    gmail_thread_id: 1a298c64e65ced18
-    url: https://aibreakfast.beehiiv.com/p/claude-won-t-help-you-build-its-competition
-    date: "2026-12-21T13:24:22+00:00"
-    type: newsletter
-  - newsletter: AI Breakfast
-    sender: aibreakfast@mail.beehiiv.com
-    subject: The “AI wedding” had a human accomplice
-    gmail_message_id: 1a2af61a9f501aae
-    gmail_thread_id: 1a2af61a9f501aae
-    url: https://aibreakfast.beehiiv.com/p/the-ai-wedding-had-a-human-accomplice
-    date: "2026-12-25T22:45:42+00:00"
-    type: newsletter
 ---
 
 Two AI Breakfast issues this week, on 21 and 25 December, covered a decision by Anthropic that upset a lot of people who build and study AI, and then a second limit that reached mathematicians.
